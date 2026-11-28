@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J'écoute et je lis ! — Niveau Défi CE1/CE2</title>
+  <!-- Tailwind CSS pour la mise en page moderne et responsive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Police arrondie et très lisible pour les jeunes lecteurs (CP / CE1) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #FEF9EE 0%, #EBF6FF 50%, #F3EFFE 100%);
+      min-height: 100vh;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Animation d'ondes sonores autour du haut-parleur */
+    @keyframes pulseWave {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.85;
+      }
+      70% {
+        transform: scale(1.38);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.4);
+        opacity: 0;
+      }
+    }
+
+    .speaking-wave {
+      animation: pulseWave 1.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    .speaking-wave-delay {
+      animation: pulseWave 1.4s cubic-bezier(0.24, 0, 0.38, 1) 0.5s infinite;
+    }
+
+    /* Douce vibration en cas d'erreur */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: gentleShake 0.45s ease-in-out;
+    }
+
+    /* Rebond joyeux en cas de bonne réponse */
+    @keyframes happyBounce {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.04); }
+      65% { transform: scale(0.98); }
+    }
+
+    .animate-bounce-soft {
+      animation: happyBounce 0.5s ease-out;
+    }
+
+    /* Animation des confettis / étoiles */
+    @keyframes floatUpFade {
+      0% {
+        transform: translateY(0) scale(0.5) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-130px) scale(1.3) rotate(180deg);
+        opacity: 0;
+      }
+    }
+
+    .confetti-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      animation: floatUpFade 1.1s ease-out forwards;
+    }
+
+    /* Style tactile 3D doux pour les boutons */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between p-3 sm:p-5 md:p-6">
+
+  <!-- Conteneur principal centré -->
+  <div class="max-w-6xl w-full mx-auto flex flex-col gap-3.5 sm:gap-4 flex-grow">
+
+    <!-- EN-TÊTE : Titre, Sélecteur de catégorie, Vies, Combo et Score -->
+    <header class="bg-white/90 backdrop-blur-sm rounded-3xl p-4 sm:px-6 shadow-sm border-2 border-sky-100 flex flex-col xl:flex-row items-center justify-between gap-3.5">
+      
+      <!-- Logo & Titre -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md text-2xl">
+          🦉
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">
+              J'écoute et je lis !
+            </h1>
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">
+              CE1 • CE2
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-500">
+            Repère les pièges de lecture et gagne des étoiles bonus !
+          </p>
+        </div>
+      </div>
+
+      <!-- Sélecteur de catégories enrichies -->
+      <nav aria-label="Choisir une catégorie" class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
+        <button data-cat="all" class="cat-btn px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-sky-500 text-white shadow-sm cursor-pointer">
+          🌈 Tous les défis
+        </button>
+        <button data-cat="pieges" class="cat-btn px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-sky-50 cursor-pointer">
+          🎯 Sons pièges
+        </button>
+        <button data-cat="longs" class="cat-btn px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-sky-50 cursor-pointer">
+          🧩 Mots longs
+        </button>
+        <button data-cat="phrases" class="cat-btn px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-sky-50 cursor-pointer">
+          📖 Phrases subtiles
+        </button>
+      </nav>
+
+      <!-- Tableau de bord : Vies, Combo, Étoiles, Progression -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        <!-- 3 Vies (Cœurs) -->
+        <div id="hearts-container" class="flex items-center gap-1 bg-rose-50 border-2 border-rose-200 px-3 py-1.5 rounded-2xl" title="Vies restantes">
+          <span class="heart-icon text-lg sm:text-xl transition-transform duration-300">❤️</span>
+          <span class="heart-icon text-lg sm:text-xl transition-transform duration-300">❤️</span>
+          <span class="heart-icon text-lg sm:text-xl transition-transform duration-300">❤️</span>
+        </div>
+
+        <!-- Badge Combo (Série sans faute) -->
+        <div id="combo-badge" class="hidden items-center gap-1 bg-orange-100 border-2 border-orange-300 px-3 py-1.5 rounded-2xl text-orange-700 font-display font-bold text-sm sm:text-base animate-pop">
+          <span>🔥</span>
+          <span>Série x<span id="combo-count">2</span></span>
+        </div>
+
+        <!-- Compteur d'étoiles et numéro de question -->
+        <div class="flex items-center gap-2.5 bg-amber-50 border-2 border-amber-200 px-3.5 py-1.5 rounded-2xl">
+          <div class="flex items-center gap-1">
+            <span class="text-xl" role="img" aria-label="Étoiles">⭐</span>
+            <span id="star-count" class="font-display text-xl sm:text-2xl font-bold text-amber-600">0</span>
+          </div>
+          <div class="h-5 w-0.5 bg-amber-200"></div>
+          <div class="text-xs font-extrabold text-amber-800 uppercase tracking-wider">
+            <span id="question-num">1</span>/<span id="question-total">10</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- BARRE DE PROGRESSION VISUELLE -->
+    <div class="w-full bg-white/80 h-3.5 rounded-full p-0.5 shadow-inner border border-sky-100 overflow-hidden">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 rounded-full transition-all duration-500 ease-out" style="width: 10%;"></div>
+    </div>
+
+    <!-- ZONE DE JEU EN DEUX PANNEAUX CÔTE À CÔTE -->
+    <main id="game-board" class="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 flex-grow items-stretch">
+
+      <!-- PANNEAU DE GAUCHE : Liste des 4 choix de mots / phrases + Aide syllabique -->
+      <section aria-label="Choix des mots" class="md:col-span-7 bg-white/95 rounded-3xl p-5 sm:p-7 shadow-md border-2 border-indigo-100 flex flex-col justify-between order-2 md:order-1">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-indigo-600 bg-indigo-50 px-3.5 py-1.5 rounded-xl">
+              <span>👆</span> Observe bien et choisis :
+            </span>
+
+            <div class="flex items-center gap-2">
+              <!-- Bouton d'indice syllabique -->
+              <button id="syllable-btn" type="button" title="Découper les mots en syllabes (-1 étoile)" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-800 border-2 border-amber-300 transition-all flex items-center gap-1.5 cursor-pointer">
+                <span>✂️</span>
+                <span id="syllable-btn-label">Indice syllabes (-1 ⭐)</span>
+              </button>
+
+              <span id="category-badge" class="hidden sm:inline-block text-xs font-bold text-slate-400 uppercase tracking-wider">
+                Sons pièges
+              </span>
+            </div>
+          </div>
+
+          <!-- Grille / Liste verticale des 4 boutons de choix -->
+          <div id="choices-container" class="flex flex-col gap-3 sm:gap-3.5 my-2">
+            <!-- Les 4 boutons sont générés dynamiquement en JavaScript -->
+          </div>
+        </div>
+
+        <!-- Zone de feedback pédagogique et bouton Suivant -->
+        <div class="mt-5 pt-4 border-t-2 border-slate-100 min-h-[76px] flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div id="feedback-message" class="flex items-center gap-2.5 text-base sm:text-lg font-bold text-slate-500 text-center sm:text-left">
+            <span class="text-2xl">🎧</span>
+            <span>Écoute attentivement puis clique sur la bonne carte.</span>
+          </div>
+
+          <button id="next-btn" class="hidden btn-3d w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-display text-xl font-bold shadow-[0_5px_0_#15803d] flex items-center justify-center gap-2 cursor-pointer">
+            <span>Suivant</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANNEAU DE DROITE : Grand Haut-Parleur Interactif, Écoutes limitées & Chronomètre doux -->
+      <section aria-label="Haut-parleur et écoute" class="md:col-span-5 bg-gradient-to-b from-sky-50 to-indigo-50/90 rounded-3xl p-6 sm:p-8 shadow-md border-2 border-sky-200 flex flex-col items-center justify-between text-center order-1 md:order-2">
+        
+        <div class="w-full flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700 bg-white/80 px-3 py-1 rounded-full border border-sky-200">
+            🔊 Voix française
+          </span>
+
+          <!-- Bouton Mode Tortue (Vitesse lente / normale) -->
+          <button id="speed-btn" type="button" title="Changer la vitesse de la voix" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 border-2 border-slate-200 hover:border-sky-300 transition-all cursor-pointer">
+            <span id="speed-icon" class="text-base">🐇</span>
+            <span id="speed-label">Vitesse normale</span>
+          </button>
+        </div>
+
+        <!-- Grande icône de haut-parleur interactive avec ondes animées -->
+        <div class="my-4 sm:my-6 relative flex items-center justify-center">
+          <!-- Cercles d'ondes sonores (actifs pendant la lecture) -->
+          <div id="wave-1" class="hidden absolute w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-sky-400/30 speaking-wave"></div>
+          <div id="wave-2" class="hidden absolute w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-indigo-400/25 speaking-wave-delay"></div>
+
+          <!-- Bouton Haut-Parleur principal -->
+          <button id="speaker-btn" type="button" aria-label="Écouter le mot à voix haute" class="btn-3d relative z-10 w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white shadow-[0_8px_0_#1e40af] hover:brightness-105 flex flex-col items-center justify-center cursor-pointer group disabled:opacity-50 disabled:cursor-not-allowed">
+            <!-- Icône SVG Haut-parleur -->
+            <svg id="speaker-svg" class="w-18 h-18 sm:w-20 sm:h-20 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.25"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Compteur de 3 écoutes maximum + Jauge de rapidité bonus + Bouton Réécouter -->
+        <div class="w-full flex flex-col items-center gap-3">
+          
+          <!-- Indicateur des 3 écoutes disponibles -->
+          <div class="flex items-center gap-2 bg-white/80 px-4 py-1.5 rounded-full border border-sky-200">
+            <span class="text-xs font-extrabold text-slate-600">Écoutes :</span>
+            <div id="listens-dots" class="flex items-center gap-1.5">
+              <span class="listen-dot text-base transition-all duration-300" title="Écoute 1">👂</span>
+              <span class="listen-dot text-base transition-all duration-300" title="Écoute 2">👂</span>
+              <span class="listen-dot text-base transition-all duration-300" title="Écoute 3">👂</span>
+            </div>
+            <span id="listens-count-text" class="text-xs font-extrabold text-sky-700 ml-1">3/3</span>
+          </div>
+
+          <!-- Bouton secondaire clair « Écouter » -->
+          <button id="replay-btn" type="button" class="btn-3d w-full max-w-xs py-3 px-5 rounded-2xl bg-white hover:bg-sky-50 text-sky-700 border-2 border-sky-300 shadow-[0_4px_0_#7dd3fc] font-display text-lg sm:text-xl font-bold flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+            <span>🔁</span>
+            <span id="replay-text">Écouter le mot</span>
+          </button>
+
+          <!-- Jauge de temps bonus douce (non punitive) -->
+          <div class="w-full max-w-xs bg-white/90 rounded-2xl p-2.5 border border-sky-100">
+            <div class="flex items-center justify-between text-xs font-extrabold mb-1">
+              <span id="bonus-timer-label" class="text-amber-600 flex items-center gap-1">
+                <span>⚡</span> Bonus rapidité : +1 ⭐
+              </span>
+              <span id="bonus-seconds" class="text-slate-500">12s</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="bonus-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-400 rounded-full transition-all duration-200" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <p id="speech-status" class="text-xs font-semibold text-slate-500 min-h-[18px]">
+            Concentre-toi bien : 3 écoutes maximum !
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ÉCRAN DE FÉLICITATIONS & RÉVISION EN FIN DE MANCHE -->
+    <section id="summary-screen" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-lg border-4 border-amber-200 text-center max-w-3xl mx-auto my-auto flex-col items-center gap-5">
+      <div id="medal-emoji" class="text-6xl sm:text-7xl animate-bounce">🏆</div>
+      <h2 id="summary-title" class="text-2xl sm:text-4xl font-bold text-slate-800">
+        Bravo champion !
+      </h2>
+      <p id="summary-subtitle" class="text-base sm:text-lg font-semibold text-slate-600">
+        Tu as relevé le défi CE1 / CE2 !
+      </p>
+      
+      <div class="flex flex-wrap justify-center gap-4 my-1">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-6 py-3">
+          <p class="text-xs font-extrabold text-amber-700 uppercase">Étoiles gagnées</p>
+          <p class="font-display text-3xl sm:text-4xl font-bold text-amber-500 mt-0.5">
+            <span id="final-stars">10</span> ⭐
+          </p>
+        </div>
+        <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl px-6 py-3">
+          <p class="text-xs font-extrabold text-orange-700 uppercase">Meilleure série</p>
+          <p class="font-display text-3xl sm:text-4xl font-bold text-orange-500 mt-0.5">
+            🔥 <span id="final-best-combo">0</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Bloc de révision des mots/phrases ratés (affiché uniquement s'il y a eu des erreurs) -->
+      <div id="review-section" class="hidden w-full text-left bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5">
+        <h3 class="text-sm sm:text-base font-extrabold text-slate-700 mb-3 flex items-center gap-2">
+          <span>📝</span> Mots et phrases à réviser (clique pour réécouter) :
+        </h3>
+        <div id="missed-list" class="flex flex-col gap-2">
+          <!-- Liste générée dynamiquement -->
+        </div>
+      </div>
+
+      <button id="restart-btn" type="button" class="btn-3d px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-display text-xl sm:text-2xl font-bold shadow-[0_5px_0_#1d4ed8] cursor-pointer">
+        🔄 Rejouer une nouvelle série
+      </button>
+    </section>
+
+  </div>
+
+  <!-- Pied de page discret -->
+  <footer class="text-center text-xs font-semibold text-slate-400 mt-4">
+    Application éducative de lecture CE1 / CE2 • Utilise la synthèse vocale de ton navigateur
+  </footer>
+
+  <script>
+    /**
+     * BANQUE PÉDAGOGIQUE ENRICHIE (NIVEAU CE1 / CE2 - 7 à 8 ans)
+     * Comprend :
+     * - category : 'pieges', 'longs', ou 'phrases'
+     * - target : mot ou phrase cible
+     * - syllables : découpage syllabique des 4 propositions pour l'indice
+     * - choices : 4 propositions très proches visuellement ou phonétiquement
+     */
+    const EXERCISES_BANK = [
+      // --- CATÉGORIE 1 : SONS PIÈGES & GRAPHIES PROCHES (ou/on/oi, ill/y, ph/f, g/gu/ge, c/ç/ss) ---
+      {
+        category: "pieges",
+        target: "bouchon",
+        choices: ["bouchon", "bouton", "bonbon", "bouillon"],
+        syllables: { "bouchon": "bou-chon", "bouton": "bou-ton", "bonbon": "bon-bon", "bouillon": "bouil-lon" }
+      },
+      {
+        category: "pieges",
+        target: "grenouille",
+        choices: ["grenouille", "citrouille", "fenouil", "nouille"],
+        syllables: { "grenouille": "gre-nouille", "citrouille": "ci-trouille", "fenouil": "fe-nouil", "nouille": "nouille" }
+      },
+      {
+        category: "pieges",
+        target: "pharmacie",
+        choices: ["pharmacie", "fantôme", "éléphant", "téléphone"],
+        syllables: { "pharmacie": "phar-ma-cie", "fantôme": "fan-tôme", "éléphant": "é-lé-phant", "téléphone": "té-lé-phone" }
+      },
+      {
+        category: "pieges",
+        target: "guitare",
+        choices: ["guitare", "girafe", "guépard", "garage"],
+        syllables: { "guitare": "gui-tare", "girafe": "gi-rafe", "guépard": "gué-pard", "garage": "ga-rage" }
+      },
+      {
+        category: "pieges",
+        target: "hérisson",
+        choices: ["hérisson", "poisson", "boisson", "poison"],
+        syllables: { "hérisson": "hé-ris-son", "poisson": "pois-son", "boisson": "bois-son", "poison": "poi-son" }
+      },
+      {
+        category: "pieges",
+        target: "balançoire",
+        choices: ["balançoire", "baignoire", "armoire", "passoire"],
+        syllables: { "balançoire": "ba-lan-çoire", "baignoire": "bai-gnoire", "armoire": "ar-moire", "passoire": "pas-soire" }
+      },
+      {
+        category: "pieges",
+        target: "écureuil",
+        choices: ["écureuil", "fauteuil", "chevreuil", "feuille"],
+        syllables: { "écureuil": "é-cu-reuil", "fauteuil": "fau-teuil", "chevreuil": "che-vreuil", "feuille": "feuille" }
+      },
+      {
+        category: "pieges",
+        target: "champignon",
+        choices: ["champignon", "compagnon", "papillon", "tourbillon"],
+        syllables: { "champignon": "cham-pi-gnon", "compagnon": "com-pa-gnon", "papillon": "pa-pil-lon", "tourbillon": "tour-bil-lon" }
+      },
+      {
+        category: "pieges",
+        target: "pigeon",
+        choices: ["pigeon", "plongeon", "bourgeon", "donjon"],
+        syllables: { "pigeon": "pi-geon", "plongeon": "plon-geon", "bourgeon": "bour-geon", "donjon": "don-jon" }
+      },
+      {
+        category: "pieges",
+        target: "château",
+        choices: ["château", "chapeau", "bateau", "gâteau"],
+        syllables: { "château": "châ-teau", "chapeau": "cha-peau", "bateau": "ba-teau", "gâteau": "gâ-teau" }
+      },
+      {
+        category: "pieges",
+        target: "coquillage",
+        choices: ["coquillage", "maquillage", "feuillage", "village"],
+        syllables: { "coquillage": "co-quil-lage", "maquillage": "ma-quil-lage", "feuillage": "feuil-lage", "village": "vil-lage" }
+      },
+      {
+        category: "pieges",
+        target: "serpent",
+        choices: ["serpent", "parent", "torrents", "argent"],
+        syllables: { "serpent": "ser-pent", "parent": "pa-rent", "torrents": "tor-rents", "argent": "ar-gent" }
+      },
+
+      // --- CATÉGORIE 2 : MOTS LONGS & COMPLEXES (3 à 4 syllabes, consonnes doubles/muettes) ---
+      {
+        category: "longs",
+        target: "bibliothèque",
+        choices: ["bibliothèque", "discothèque", "bicyclette", "bouillotte"],
+        syllables: { "bibliothèque": "bi-blio-thèque", "discothèque": "dis-co-thèque", "bicyclette": "bi-cy-clette", "bouillotte": "bouil-lotte" }
+      },
+      {
+        category: "longs",
+        target: "hippopotame",
+        choices: ["hippopotame", "rhinocéros", "crocodile", "dromadaire"],
+        syllables: { "hippopotame": "hip-po-po-tame", "rhinocéros": "rhi-no-cé-ros", "crocodile": "cro-co-dile", "dromadaire": "dro-ma-daire" }
+      },
+      {
+        category: "longs",
+        target: "parapluie",
+        choices: ["parapluie", "parasol", "parachute", "paravent"],
+        syllables: { "parapluie": "pa-ra-pluie", "parasol": "pa-ra-sol", "parachute": "pa-ra-chute", "paravent": "pa-ra-vent" }
+      },
+      {
+        category: "longs",
+        target: "hélicoptère",
+        choices: ["hélicoptère", "montgolfière", "trottinette", "locomotive"],
+        syllables: { "hélicoptère": "hé-li-cop-tère", "montgolfière": "mont-gol-fière", "trottinette": "trot-ti-nette", "locomotive": "lo-co-mo-tive" }
+      },
+      {
+        category: "longs",
+        target: "anniversaire",
+        choices: ["anniversaire", "dictionnaire", "vocabulaire", "commentaire"],
+        syllables: { "anniversaire": "an-ni-ver-saire", "dictionnaire": "dic-tion-naire", "vocabulaire": "vo-ca-bu-laire", "commentaire": "com-men-taire" }
+      },
+      {
+        category: "longs",
+        target: "boulangerie",
+        choices: ["boulangerie", "boucherie", "pâtisserie", "épicerie"],
+        syllables: { "boulangerie": "bou-lan-ge-rie", "boucherie": "bou-che-rie", "pâtisserie": "pâ-tis-se-rie", "épicerie": "é-pi-ce-rie" }
+      },
+      {
+        category: "longs",
+        target: "extraordinaire",
+        choices: ["extraordinaire", "ordinaire", "imaginaire", "solitaire"],
+        syllables: { "extraordinaire": "ex-tra-or-di-naire", "ordinaire": "or-di-naire", "imaginaire": "i-ma-gi-naire", "solitaire": "so-li-taire" }
+      },
+      {
+        category: "longs",
+        target: "crocodiles",
+        choices: ["crocodiles", "caméléons", "salamandres", "tortues"],
+        syllables: { "crocodiles": "cro-co-diles", "caméléons": "ca-mé-lé-ons", "salamandres": "sa-la-man-dres", "tortues": "tor-tues" }
+      },
+      {
+        category: "longs",
+        target: "astronaute",
+        choices: ["astronaute", "cosmonaute", "astronomie", "automatique"],
+        syllables: { "astronaute": "as-tro-naute", "cosmonaute": "cos-mo-naute", "astronomie": "as-tro-no-mie", "automatique": "au-to-ma-tique" }
+      },
+      {
+        category: "longs",
+        target: "thermometre",
+        choices: ["thermomètre", "kilomètre", "centimètre", "baromètre"],
+        syllables: { "thermomètre": "ther-mo-mètre", "kilomètre": "ki-lo-mètre", "centimètre": "cen-ti-mètre", "baromètre": "ba-ro-mètre" }
+      },
+
+      // --- CATÉGORIE 3 : PHRASES SUBTILES (Accords, négations, genres, homophones, prépositions) ---
+      {
+        category: "phrases",
+        target: "Les petits chats noirs dorment sur le tapis.",
+        choices: [
+          "Les petits chats noirs dorment sur le tapis.",
+          "Le petit chat noir dort sur les tapis.",
+          "Les petits chiens noirs dorment sous le tapis.",
+          "Les petites chattes noires dorment sur le lit."
+        ],
+        syllables: {
+          "Les petits chats noirs dorment sur le tapis.": "Les pe-tits chats noirs dor-ment sur le ta-pis.",
+          "Le petit chat noir dort sur les tapis.": "Le pe-tit chat noir dort sur les ta-pis.",
+          "Les petits chiens noirs dorment sous le tapis.": "Les pe-tits chiens noirs dor-ment sous le ta-pis.",
+          "Les petites chattes noires dorment sur le lit.": "Les pe-tites chat-tes noi-res dor-ment sur le lit."
+        }
+      },
+      {
+        category: "phrases",
+        target: "Elle ne mange pas sa soupe aux légumes.",
+        choices: [
+          "Elle ne mange pas sa soupe aux légumes.",
+          "Elle mange encore sa soupe aux légumes.",
+          "Il ne mange pas sa soupe aux carottes.",
+          "Elles ne mangent pas leur soupe chaude."
+        ],
+        syllables: {
+          "Elle ne mange pas sa soupe aux légumes.": "Elle ne man-ge pas sa sou-pe aux lé-gu-mes.",
+          "Elle mange encore sa soupe aux légumes.": "Elle man-ge en-co-re sa sou-pe aux lé-gu-mes.",
+          "Il ne mange pas sa soupe aux carottes.": "Il ne man-ge pas sa sou-pe aux ca-rot-tes.",
+          "Elles ne mangent pas leur soupe chaude.": "El-les ne man-gent pas leur sou-pe chau-de."
+        }
+      },
+      {
+        category: "phrases",
+        target: "Les oiseaux bleus chantent dans le grand arbre.",
+        choices: [
+          "Les oiseaux bleus chantent dans le grand arbre.",
+          "L'oiseau bleu chante devant le grand arbre.",
+          "Les oiseaux blancs volent autour du grand arbre.",
+          "Les petits oiseaux chantent sous le grand arbre."
+        ],
+        syllables: {
+          "Les oiseaux bleus chantent dans le grand arbre.": "Les oi-seaux bleus chan-tent dans le grand ar-bre.",
+          "L'oiseau bleu chante devant le grand arbre.": "L'oi-seau bleu chan-te de-vant le grand ar-bre.",
+          "Les oiseaux blancs volent autour du grand arbre.": "Les oi-seaux blancs vo-lent au-tour du grand ar-bre.",
+          "Les petits oiseaux chantent sous le grand arbre.": "Les pe-tits oi-seaux chan-tent sous le grand ar-bre."
+        }
+      },
+      {
+        category: "phrases",
+        target: "Mon frère a rangé ses cahiers dans son cartable.",
+        choices: [
+          "Mon frère a rangé ses cahiers dans son cartable.",
+          "Ma sœur a rangé ses cahiers sur son bureau.",
+          "Mon frère va ranger son cahier dans le cartable.",
+          "Mes frères ont rangé leurs cahiers dans le sac."
+        ],
+        syllables: {
+          "Mon frère a rangé ses cahiers dans son cartable.": "Mon frè-re a ran-gé ses ca-hiers dans son car-ta-ble.",
+          "Ma sœur a rangé ses cahiers sur son bureau.": "Ma sœur a ran-gé ses ca-hiers sur son bu-reau.",
+          "Mon frère va ranger son cahier dans le cartable.": "Mon frè-re va ran-ger son ca-hier dans le car-ta-ble.",
+          "Mes frères ont rangé leurs cahiers dans le sac.": "Mes frè-res ont ran-gé leurs ca-hiers dans le sac."
+        }
+      },
+      {
+        category: "phrases",
+        target: "La petite fille porte un manteau rouge et jaune.",
+        choices: [
+          "La petite fille porte un manteau rouge et jaune.",
+          "Le petit garçon porte un manteau rouge et vert.",
+          "La grande fille porte un chapeau rouge et jaune.",
+          "Les petites filles portent des manteaux jaunes."
+        ],
+        syllables: {
+          "La petite fille porte un manteau rouge et jaune.": "La pe-ti-te fil-le por-te un man-teau rou-ge et jau-ne.",
+          "Le petit garçon porte un manteau rouge et vert.": "Le pe-tit gar-çon por-te un man-teau rou-ge et vert.",
+          "La grande fille porte un chapeau rouge et jaune.": "La gran-de fil-le por-te un cha-peau rou-ge et jau-ne.",
+          "Les petites filles portent des manteaux jaunes.": "Les pe-ti-tes fil-les por-tent des man-teaux jau-nes."
+        }
+      },
+      {
+        category: "phrases",
+        target: "Demain matin, nous irons à la piscine ensemble.",
+        choices: [
+          "Demain matin, nous irons à la piscine ensemble.",
+          "Hier matin, nous sommes allés à la piscine.",
+          "Demain soir, vous irez à la bibliothèque.",
+          "Ce matin, nous allons à l'école ensemble."
+        ],
+        syllables: {
+          "Demain matin, nous irons à la piscine ensemble.": "De-main ma-tin, nous i-rons à la pis-ci-ne en-sem-ble.",
+          "Hier matin, nous sommes allés à la piscine.": "Hier ma-tin, nous som-mes al-lés à la pis-ci-ne.",
+          "Demain soir, vous irez à la bibliothèque.": "De-main soir, vous i-rez à la bi-blio-thè-que.",
+          "Ce matin, nous allons à l'école ensemble.": "Ce ma-tin, nous al-lons à l'é-co-le en-sem-ble."
+        }
+      },
+      {
+        category: "phrases",
+        target: "Le lapin gris ne saute pas par-dessus la barrière.",
+        choices: [
+          "Le lapin gris ne saute pas par-dessus la barrière.",
+          "Le lapin blanc saute par-dessus la grande barrière.",
+          "Les lapins gris ne sautent pas devant la rivière.",
+          "Le petit lapin gris passe sous la barrière."
+        ],
+        syllables: {
+          "Le lapin gris ne saute pas par-dessus la barrière.": "Le la-pin gris ne sau-te pas par-des-sus la bar-riè-re.",
+          "Le lapin blanc saute par-dessus la grande barrière.": "Le la-pin blanc sau-te par-des-sus la gran-de bar-riè-re.",
+          "Les lapins gris ne sautent pas devant la rivière.": "Les la-pins gris ne sau-tent pas de-vant la ri-viè-re.",
+          "Le petit lapin gris passe sous la barrière.": "Le pe-tit la-pin gris pas-se sous la bar-riè-re."
+        }
+      },
+      {
+        category: "phrases",
+        target: "Les enfants regardent les étoiles brillant dans la nuit.",
+        choices: [
+          "Les enfants regardent les étoiles brillant dans la nuit.",
+          "L'enfant regarde la lune brillante dans la nuit.",
+          "Les enfants dessinent des étoiles jaunes la nuit.",
+          "Les parents regardent les nuages dans le ciel."
+        ],
+        syllables: {
+          "Les enfants regardent les étoiles brillant dans la nuit.": "Les en-fants re-gar-dent les é-toi-les bril-lant dans la nuit.",
+          "L'enfant regarde la lune brillante dans la nuit.": "L'en-fant re-gar-de la lu-ne bril-lan-te dans la nuit.",
+          "Les enfants dessinent des étoiles jaunes la nuit.": "Les en-fants des-si-nent des é-toi-les jau-nes la nuit.",
+          "Les parents regardent les nuages dans le ciel.": "Les pa-rents re-gar-dent les nua-ges dans le ciel."
+        }
+      },
+      {
+        category: "phrases",
+        target: "Camille et Lucas préparent une tarte aux pommes.",
+        choices: [
+          "Camille et Lucas préparent une tarte aux pommes.",
+          "Camille ou Lucas prépare une tarte aux poires.",
+          "Camille et Léa achètent une tarte aux fraises.",
+          "Lucas et Thomas mangent une tarte aux pommes."
+        ],
+        syllables: {
+          "Camille et Lucas préparent une tarte aux pommes.": "Ca-mil-le et Lu-cas pré-pa-rent u-ne tar-te aux pom-mes.",
+          "Camille ou Lucas prépare une tarte aux poires.": "Ca-mil-le ou Lu-cas pré-pa-re u-ne tar-te aux poi-res.",
+          "Camille et Léa achètent une tarte aux fraises.": "Ca-mil-le et Lé-a a-chè-tent u-ne tar-te aux frai-ses.",
+          "Lucas et Thomas mangent une tarte aux pommes.": "Lu-cas et Tho-mas man-gent u-ne tar-te aux pom-mes."
+        }
+      },
+      {
+        category: "phrases",
+        target: "Les tortues vertes marchent lentement sur le sable chaud.",
+        choices: [
+          "Les tortues vertes marchent lentement sur le sable chaud.",
+          "La tortue verte marche vite sur le sable mouillé.",
+          "Les tortues marines nagent doucement sous l'eau bleue.",
+          "Les petites tortues dorment sur le rocher chaud."
+        ],
+        syllables: {
+          "Les tortues vertes marchent lentement sur le sable chaud.": "Les tor-tues ver-tes mar-chent len-te-ment sur le sa-ble chaud.",
+          "La tortue verte marche vite sur le sable mouillé.": "La tor-tue ver-te mar-che vi-te sur le sa-ble mouil-lé.",
+          "Les tortues marines nagent doucement sous l'eau bleue.": "Les tor-tues ma-ri-nes na-gent dou-ce-ment sous l'eau bleue.",
+          "Les petites tortues dorment sur le rocher chaud.": "Les pe-ti-tes tor-tues dor-ment sur le ro-cher chaud."
+        }
+      }
+    ];
+
+    // Correction orthographique propre sur un item si besoin
+    EXERCISES_BANK.forEach(item => {
+      if (item.target === "thermometre") item.target = "thermomètre";
+    });
+
+    const CATEGORY_LABELS = {
+      all: "🌈 Tous les défis",
+      pieges: "🎯 Sons pièges",
+      longs: "🧩 Mots longs",
+      phrases: "📖 Phrases subtiles"
+    };
+
+    const ENCOURAGEMENTS_SUCCESS = [
+      "Bravo ! Tu as évité tous les pièges ! 🌟",
+      "Lecture de champion ! Quelle précision ! 🎉",
+      "Génial ! Oreilles et yeux d'expert ! 🚀",
+      "Excellent ! Tu maîtrises parfaitement ! ✨",
+      "Superbe ! Continue sur cette lancée ! 🦉"
+    ];
+
+    const ENCOURAGEMENTS_RETRY = [
+      "Attention au piège ! Compare bien chaque lettre. 🔍",
+      "Presque ! Regarde les terminaisons ou les petits mots. 💡",
+      "Oups, un cœur en moins ! Réécoute bien avant de cliquer. 🎧"
+    ];
+
+    // --- ÉTAT DU JEU ---
+    const MAX_LISTENS = 3;
+    const MAX_LIVES = 3;
+
+    const state = {
+      selectedCategory: "all",
+      sessionQuestions: [],
+      currentIndex: 0,
+      stars: 0,
+      lives: MAX_LIVES,
+      combo: 0,
+      bestCombo: 0,
+      listensLeft: MAX_LISTENS,
+      syllableHintUsed: false,
+      firstTry: true,
+      questionSolved: false,
+      slowMode: false,
+      frenchVoice: null,
+      audioCtx: null,
+      missedItems: [],
+      // Chronomètre doux de bonus rapidité
+      bonusTimeTotal: 12,
+      bonusTimeLeft: 12,
+      bonusTimerId: null
+    };
+
+    // --- RÉFÉRENCES DOM ---
+    const choicesContainer = document.getElementById("choices-container");
+    const speakerBtn = document.getElementById("speaker-btn");
+    const replayBtn = document.getElementById("replay-btn");
+    const replayText = document.getElementById("replay-text");
+    const speedBtn = document.getElementById("speed-btn");
+    const speedIcon = document.getElementById("speed-icon");
+    const speedLabel = document.getElementById("speed-label");
+    const syllableBtn = document.getElementById("syllable-btn");
+    const syllableBtnLabel = document.getElementById("syllable-btn-label");
+    const nextBtn = document.getElementById("next-btn");
+    const feedbackMessage = document.getElementById("feedback-message");
+    const starCountEl = document.getElementById("star-count");
+    const questionNumEl = document.getElementById("question-num");
+    const questionTotalEl = document.getElementById("question-total");
+    const progressBarEl = document.getElementById("progress-bar");
+    const categoryBadgeEl = document.getElementById("category-badge");
+    const speechStatusEl = document.getElementById("speech-status");
+    const wave1 = document.getElementById("wave-1");
+    const wave2 = document.getElementById("wave-2");
+    const gameBoard = document.getElementById("game-board");
+    const summaryScreen = document.getElementById("summary-screen");
+    const finalStarsEl = document.getElementById("final-stars");
+    const finalBestComboEl = document.getElementById("final-best-combo");
+    const reviewSection = document.getElementById("review-section");
+    const missedListEl = document.getElementById("missed-list");
+    const restartBtn = document.getElementById("restart-btn");
+    const comboBadge = document.getElementById("combo-badge");
+    const comboCountEl = document.getElementById("combo-count");
+    const listensCountText = document.getElementById("listens-count-text");
+    const bonusBar = document.getElementById("bonus-bar");
+    const bonusSecondsEl = document.getElementById("bonus-seconds");
+    const bonusTimerLabel = document.getElementById("bonus-timer-label");
+
+    // --- GESTION DES EFFETS SONORES (Web Audio API sans fichiers externes) ---
+    function getAudioContext() {
+      if (!state.audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          state.audioCtx = new AudioContextClass();
+        }
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    }
+
+    function playSuccessSound() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+          
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.28);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.08);
+          osc.stop(ctx.currentTime + idx * 0.08 + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    function playGentleErrorSound() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const notes = [330, 261.63];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.25);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.28);
+        });
+      } catch (e) {}
+    }
+
+    // --- SYNTHÈSE VOCALE FRANÇAISE (Web Speech API) ---
+    function loadFrenchVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+
+      state.frenchVoice =
+        voices.find(v => v.lang === "fr-FR" && (v.name.includes("Google") || v.name.includes("Thomas") || v.name.includes("Amélie") || v.name.includes("Hortense") || v.name.includes("Natural"))) ||
+        voices.find(v => v.lang === "fr-FR") ||
+        voices.find(v => v.lang.startsWith("fr")) ||
+        null;
+    }
+
+    if ("speechSynthesis" in window) {
+      loadFrenchVoice();
+      window.speechSynthesis.onvoiceschanged = loadFrenchVoice;
+    }
+
+    function setSpeakingVisuals(isSpeaking) {
+      if (isSpeaking) {
+        wave1.classList.remove("hidden");
+        wave2.classList.remove("hidden");
+        speakerBtn.classList.add("scale-105", "ring-4", "ring-sky-300");
+        speechStatusEl.textContent = "🗣️ Écoute bien...";
+        speechStatusEl.classList.add("text-sky-600");
+      } else {
+        wave1.classList.add("hidden");
+        wave2.classList.add("hidden");
+        speakerBtn.classList.remove("scale-105", "ring-4", "ring-sky-300");
+        speechStatusEl.classList.remove("text-sky-600");
+        updateListensUI();
+      }
+    }
+
+    function speakText(text, consumeListen = false) {
+      if (!("speechSynthesis" in window)) {
+        speechStatusEl.textContent = "⚠️ La synthèse vocale n'est pas disponible sur ce navigateur.";
+        return;
+      }
+
+      if (consumeListen) {
+        if (state.listensLeft <= 0) return;
+        state.listensLeft--;
+        updateListensUI();
+      }
+
+      window.speechSynthesis.cancel();
+      if (!state.frenchVoice) loadFrenchVoice();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "fr-FR";
+      if (state.frenchVoice) utterance.voice = state.frenchVoice;
+
+      utterance.rate = state.slowMode ? 0.65 : 0.94;
+      utterance.pitch = 1.04;
+
+      utterance.onstart = () => setSpeakingVisuals(true);
+      utterance.onend = () => setSpeakingVisuals(false);
+      utterance.onerror = () => setSpeakingVisuals(false);
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // --- MISE À JOUR DES COMPTEURS VISUELS (ÉCOUTES, VIES, COMBO, CHRONO BONUS) ---
+    function updateListensUI() {
+      const dots = document.querySelectorAll(".listen-dot");
+      dots.forEach((dot, idx) => {
+        if (idx < state.listensLeft) {
+          dot.classList.remove("opacity-25", "grayscale", "scale-75");
+        } else {
+          dot.classList.add("opacity-25", "grayscale", "scale-75");
+        }
+      });
+
+      listensCountText.textContent = `${state.listensLeft}/${MAX_LISTENS}`;
+
+      const outOfListens = state.listensLeft <= 0 && !state.questionSolved;
+      speakerBtn.disabled = outOfListens;
+      replayBtn.disabled = outOfListens;
+
+      if (outOfListens) {
+        speechStatusEl.textContent = "🔒 Plus d'écoutes pour cette question ! Lis bien les cartes.";
+        speechStatusEl.className = "text-xs font-bold text-amber-700 min-h-[18px]";
+      } else {
+        speechStatusEl.textContent = state.listensLeft === 1
+          ? "⚠️ Dernière écoute disponible !"
+          : `Il te reste ${state.listensLeft} écoute${state.listensLeft > 1 ? "s" : ""}.`;
+        speechStatusEl.className = "text-xs font-semibold text-slate-500 min-h-[18px]";
+      }
+    }
+
+    function updateLivesAndComboUI() {
+      const hearts = document.querySelectorAll(".heart-icon");
+      hearts.forEach((heart, idx) => {
+        if (idx < state.lives) {
+          heart.textContent = "❤️";
+          heart.classList.remove("opacity-30", "scale-75");
+        } else {
+          heart.textContent = "🤍";
+          heart.classList.add("opacity-30", "scale-75");
+        }
+      });
+
+      if (state.combo >= 2) {
+        comboBadge.classList.remove("hidden");
+        comboBadge.classList.add("flex");
+        comboCountEl.textContent = state.combo;
+      } else {
+        comboBadge.classList.add("hidden");
+        comboBadge.classList.remove("flex");
+      }
+    }
+
+    function startBonusTimer(isPhrase) {
+      stopBonusTimer();
+      state.bonusTimeTotal = isPhrase ? 16 : 11;
+      state.bonusTimeLeft = state.bonusTimeTotal;
+      updateBonusTimerUI();
+
+      state.bonusTimerId = setInterval(() => {
+        if (state.questionSolved) {
+          stopBonusTimer();
+          return;
+        }
+        state.bonusTimeLeft = Math.max(0, state.bonusTimeLeft - 0.2);
+        updateBonusTimerUI();
+        if (state.bonusTimeLeft <= 0) {
+          stopBonusTimer();
+        }
+      }, 200);
+    }
+
+    function stopBonusTimer() {
+      if (state.bonusTimerId) {
+        clearInterval(state.bonusTimerId);
+        state.bonusTimerId = null;
+      }
+    }
+
+    function updateBonusTimerUI() {
+      const ratio = state.bonusTimeLeft / state.bonusTimeTotal;
+      bonusBar.style.width = `${ratio * 100}%`;
+
+      if (state.bonusTimeLeft > 0) {
+        bonusSecondsEl.textContent = `${Math.ceil(state.bonusTimeLeft)}s`;
+        bonusTimerLabel.innerHTML = `<span>⚡</span> Bonus rapidité : +1 ⭐`;
+        bonusTimerLabel.className = "text-amber-600 flex items-center gap-1";
+        bonusBar.className = "h-full bg-gradient-to-r from-amber-400 to-orange-400 rounded-full transition-all duration-200";
+      } else {
+        bonusSecondsEl.textContent = "0s";
+        bonusTimerLabel.innerHTML = `<span>🐢</span> Prends ton temps pour bien lire`;
+        bonusTimerLabel.className = "text-slate-400 flex items-center gap-1";
+        bonusBar.className = "h-full bg-slate-300 rounded-full transition-all duration-200";
+      }
+    }
+
+    // --- UTILITAIRES ---
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function spawnCelebrationConfetti(originElement) {
+      const emojis = ["⭐", "🌟", "🎉", "✨", "🔥", "💫"];
+      const rect = originElement.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 14; i++) {
+        const particle = document.createElement("span");
+        particle.className = "confetti-particle text-2xl sm:text-3xl";
+        particle.textContent = emojis[i % emojis.length];
+        const offsetX = (Math.random() - 0.5) * 200;
+        const offsetY = (Math.random() - 0.5) * 45;
+        particle.style.left = `${centerX + offsetX}px`;
+        particle.style.top = `${centerY + offsetY}px`;
+        particle.style.animationDelay = `${Math.random() * 0.2}s`;
+        document.body.appendChild(particle);
+
+        setTimeout(() => particle.remove(), 1300);
+      }
+    }
+
+    // --- LOGIQUE DU JEU ---
+    function startSession(category = state.selectedCategory) {
+      state.selectedCategory = category;
+      state.currentIndex = 0;
+      state.stars = 0;
+      state.lives = MAX_LIVES;
+      state.combo = 0;
+      state.bestCombo = 0;
+      state.missedItems = [];
+      starCountEl.textContent = "0";
+
+      let pool = category === "all"
+        ? EXERCISES_BANK
+        : EXERCISES_BANK.filter(item => item.category === category);
+
+      state.sessionQuestions = shuffleArray(pool).slice(0, 10);
+      questionTotalEl.textContent = state.sessionQuestions.length;
+
+      summaryScreen.classList.add("hidden");
+      summaryScreen.classList.remove("flex");
+      gameBoard.classList.remove("hidden");
+
+      updateCategoryButtonsUI();
+      updateLivesAndComboUI();
+      renderCurrentQuestion();
+    }
+
+    function updateCategoryButtonsUI() {
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        const isSelected = btn.dataset.cat === state.selectedCategory;
+        if (isSelected) {
+          btn.className = "cat-btn px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-sky-500 text-white shadow-sm cursor-pointer";
+        } else {
+          btn.className = "cat-btn px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-sky-50 cursor-pointer";
+        }
+      });
+    }
+
+    function renderCurrentQuestion() {
+      const currentQ = state.sessionQuestions[state.currentIndex];
+      state.firstTry = true;
+      state.questionSolved = false;
+      state.listensLeft = MAX_LISTENS;
+      state.syllableHintUsed = false;
+
+      questionNumEl.textContent = state.currentIndex + 1;
+      const progressPercent = (state.currentIndex / state.sessionQuestions.length) * 100;
+      progressBarEl.style.width = `${Math.max(8, progressPercent)}%`;
+      categoryBadgeEl.textContent = CATEGORY_LABELS[currentQ.category] || "";
+
+      // Réinitialiser le bouton d'aide syllabique
+      syllableBtn.disabled = false;
+      syllableBtn.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-800 border-2 border-amber-300 transition-all flex items-center gap-1.5 cursor-pointer";
+      syllableBtnLabel.textContent = "Indice syllabes (-1 ⭐)";
+
+      const isPhrase = currentQ.category === "phrases";
+      replayText.textContent = isPhrase ? "Écouter la phrase" : "Écouter le mot";
+      feedbackMessage.innerHTML = `<span class="text-2xl">🎧</span><span>${isPhrase ? "Écoute bien chaque mot de la phrase !" : "Attention aux sons pièges ! Choisis la bonne carte."}</span>`;
+      feedbackMessage.className = "flex items-center gap-2.5 text-base sm:text-lg font-bold text-slate-500 text-center sm:text-left";
+      nextBtn.classList.add("hidden");
+
+      const shuffledChoices = shuffleArray(currentQ.choices);
+      const pastilles = ["A", "B", "C", "D"];
+
+      choicesContainer.innerHTML = "";
+      shuffledChoices.forEach((choiceText, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const textSizeClass = isPhrase
+          ? "text-lg sm:text-xl"
+          : "text-2xl sm:text-3xl tracking-wide";
+
+        btn.className = `choice-btn btn-3d w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/70 border-2 border-slate-200 hover:border-indigo-300 shadow-[0_4px_0_#cbd5e1] flex items-center gap-3.5 cursor-pointer`;
+        btn.dataset.value = choiceText;
+
+        btn.innerHTML = `
+          <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border-2 border-indigo-200 text-indigo-600 font-display font-bold text-base sm:text-lg flex items-center justify-center shrink-0">
+            ${pastilles[index]}
+          </span>
+          <span class="choice-label font-display font-semibold ${textSizeClass} text-slate-800 leading-snug">
+            ${choiceText}
+          </span>
+        `;
+
+        btn.addEventListener("click", () => handleChoiceSelection(btn, choiceText));
+        choicesContainer.appendChild(btn);
+      });
+
+      updateListensUI();
+      startBonusTimer(isPhrase);
+
+      // Première écoute automatique (consomme 1 écoute sur les 3)
+      setTimeout(() => {
+        speakText(currentQ.target, true);
+      }, 350);
+    }
+
+    function activateSyllableHint() {
+      if (state.syllableHintUsed || state.questionSolved) return;
+      const currentQ = state.sessionQuestions[state.currentIndex];
+      if (!currentQ || !currentQ.syllables) return;
+
+      state.syllableHintUsed = true;
+      // Petit malus de 1 étoile (sans descendre sous 0)
+      if (state.stars > 0) {
+        state.stars = Math.max(0, state.stars - 1);
+        starCountEl.textContent = state.stars;
+      }
+
+      syllableBtn.disabled = true;
+      syllableBtn.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-400 border-2 border-slate-200 flex items-center gap-1.5 cursor-not-allowed";
+      syllableBtnLabel.textContent = "Syllabes affichées";
+
+      document.querySelectorAll(".choice-btn").forEach(btn => {
+        const rawText = btn.dataset.value;
+        const labelSpan = btn.querySelector(".choice-label");
+        if (labelSpan && currentQ.syllables[rawText]) {
+          labelSpan.textContent = currentQ.syllables[rawText];
+        }
+      });
+
+      feedbackMessage.innerHTML = `<span class="text-2xl">✂️</span><span class="text-amber-700">Les syllabes sont découpées pour t'aider à lire !</span>`;
+    }
+
+    function handleChoiceSelection(buttonEl, selectedText) {
+      if (state.questionSolved) return;
+
+      const currentQ = state.sessionQuestions[state.currentIndex];
+      const isCorrect = selectedText === currentQ.target;
+
+      if (isCorrect) {
+        // --- BONNE RÉPONSE ---
+        state.questionSolved = true;
+        stopBonusTimer();
+        playSuccessSound();
+
+        // Calcul des étoiles gagnées :
+        // +1 base, +1 si rapidité bonus active et sans erreur, +1 si série >= 3
+        let earned = 1;
+        let bonusNotes = [];
+
+        if (state.firstTry) {
+          state.combo++;
+          if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+
+          if (state.bonusTimeLeft > 0) {
+            earned += 1;
+            bonusNotes.push("+1 ⚡ rapide");
+          }
+          if (state.combo >= 3) {
+            earned += 1;
+            bonusNotes.push(`+1 🔥 série x${state.combo}`);
+          }
+        } else {
+          state.combo = 0;
+        }
+
+        state.stars += earned;
+        starCountEl.textContent = state.stars;
+        updateLivesAndComboUI();
+        updateListensUI();
+
+        // Mise en vert festive du bouton choisi (affiche le texte normal sans tirets)
+        buttonEl.className = "choice-btn w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 shadow-[0_4px_0_#10b981] flex items-center justify-between gap-3.5 animate-bounce-soft";
+        buttonEl.querySelector("span:first-child").className = "w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500 text-white font-display font-bold text-lg flex items-center justify-center shrink-0";
+        buttonEl.querySelector("span:first-child").textContent = "✓";
+        buttonEl.querySelector(".choice-label").textContent = currentQ.target;
+
+        const badge = document.createElement("span");
+        badge.className = "text-xl sm:text-2xl font-display font-bold text-emerald-700 shrink-0";
+        badge.textContent = `+${earned} ⭐`;
+        buttonEl.appendChild(badge);
+
+        document.querySelectorAll(".choice-btn").forEach(btn => {
+          btn.disabled = true;
+          if (btn !== buttonEl) {
+            btn.classList.add("opacity-45");
+          }
+        });
+
+        const baseMsg = ENCOURAGEMENTS_SUCCESS[Math.floor(Math.random() * ENCOURAGEMENTS_SUCCESS.length)];
+        const bonusStr = bonusNotes.length ? ` (${bonusNotes.join(", ")})` : "";
+        feedbackMessage.innerHTML = `<span class="text-2xl">🥳</span><span class="text-emerald-700">${baseMsg}<span class="text-sm font-extrabold text-amber-600">${bonusStr}</span></span>`;
+        feedbackMessage.className = "flex items-center gap-2.5 text-base sm:text-lg font-extrabold text-emerald-700 text-center sm:text-left";
+
+        spawnCelebrationConfetti(buttonEl);
+        nextBtn.classList.remove("hidden");
+        syllableBtn.disabled = true;
+
+        const progressPercent = ((state.currentIndex + 1) / state.sessionQuestions.length) * 100;
+        progressBarEl.style.width = `${progressPercent}%`;
+
+      } else {
+        // --- MAUVAISE RÉPONSE ---
+        if (state.firstTry) {
+          // Enregistrer dans les items à réviser en fin de manche
+          if (!state.missedItems.some(m => m.target === currentQ.target)) {
+            state.missedItems.push(currentQ);
+          }
+        }
+        state.firstTry = false;
+        state.combo = 0;
+        state.lives = Math.max(0, state.lives - 1);
+        updateLivesAndComboUI();
+        playGentleErrorSound();
+
+        buttonEl.classList.remove("animate-shake");
+        void buttonEl.offsetWidth;
+        buttonEl.className = "choice-btn w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl bg-rose-50 border-2 border-rose-300 shadow-[0_4px_0_#fda4af] flex items-center gap-3.5 animate-shake opacity-70 cursor-not-allowed";
+        buttonEl.querySelector("span:first-child").className = "w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-200 text-rose-700 font-display font-bold text-base flex items-center justify-center shrink-0";
+        buttonEl.querySelector("span:first-child").textContent = "✕";
+        buttonEl.disabled = true;
+
+        if (state.lives <= 0) {
+          // Plus de cœurs : on révèle la bonne réponse et on termine la manche en douceur
+          stopBonusTimer();
+          state.questionSolved = true;
+          document.querySelectorAll(".choice-btn").forEach(btn => {
+            btn.disabled = true;
+            if (btn.dataset.value === currentQ.target) {
+              btn.className = "choice-btn w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl bg-amber-100 border-2 border-amber-500 flex items-center gap-3.5";
+              btn.querySelector(".choice-label").textContent = currentQ.target;
+            }
+          });
+          feedbackMessage.innerHTML = `<span class="text-2xl">💔</span><span class="text-rose-700">Plus de vies ! La bonne réponse était « ${currentQ.target} ».</span>`;
+          nextBtn.classList.remove("hidden");
+          nextBtn.querySelector("span").textContent = "Voir le bilan";
+        } else {
+          const retryMsg = ENCOURAGEMENTS_RETRY[Math.floor(Math.random() * ENCOURAGEMENTS_RETRY.length)];
+          feedbackMessage.innerHTML = `<span class="text-2xl">💡</span><span class="text-rose-600">${retryMsg}</span>`;
+          feedbackMessage.className = "flex items-center gap-2.5 text-base sm:text-lg font-bold text-rose-600 text-center sm:text-left";
+        }
+      }
+    }
+
+    function goToNextQuestion() {
+      nextBtn.querySelector("span").textContent = "Suivant";
+      if (state.lives <= 0 || state.currentIndex + 1 >= state.sessionQuestions.length) {
+        showEndSummary();
+      } else {
+        state.currentIndex++;
+        renderCurrentQuestion();
+      }
+    }
+
+    function showEndSummary() {
+      stopBonusTimer();
+      window.speechSynthesis?.cancel();
+      gameBoard.classList.add("hidden");
+      summaryScreen.classList.remove("hidden");
+      summaryScreen.classList.add("flex");
+
+      finalStarsEl.textContent = state.stars;
+      finalBestComboEl.textContent = state.bestCombo;
+
+      // Médaille et titre personnalisés selon la performance
+      const medalEl = document.getElementById("medal-emoji");
+      const titleEl = document.getElementById("summary-title");
+      const subEl = document.getElementById("summary-subtitle");
+
+      if (state.lives === MAX_LIVES && state.missedItems.length === 0) {
+        medalEl.textContent = "👑";
+        titleEl.textContent = "Sans-faute légendaire !";
+        subEl.textContent = "Tu n'as perdu aucune vie sur tout le parcours CE1/CE2 !";
+      } else if (state.lives > 0) {
+        medalEl.textContent = "🏆";
+        titleEl.textContent = "Bravo champion !";
+        subEl.textContent = "Tu as terminé la série avec succès !";
+      } else {
+        medalEl.textContent = "💪";
+        titleEl.textContent = "Bel entraînement !";
+        subEl.textContent = "Révise les mots ci-dessous et retente le défi !";
+      }
+
+      // Afficher la liste de révision interactive des mots/phrases ratés
+      if (state.missedItems.length > 0) {
+        reviewSection.classList.remove("hidden");
+        missedListEl.innerHTML = "";
+        state.missedItems.forEach(item => {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "w-full text-left bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 transition-colors cursor-pointer";
+          row.innerHTML = `
+            <span class="font-display font-bold text-base sm:text-lg text-slate-800">${item.target}</span>
+            <span class="text-xs font-extrabold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-lg shrink-0">🔊 Écouter</span>
+          `;
+          row.addEventListener("click", () => speakText(item.target, false));
+          missedListEl.appendChild(row);
+        });
+      } else {
+        reviewSection.classList.add("hidden");
+      }
+
+      playSuccessSound();
+      spawnCelebrationConfetti(summaryScreen);
+      speakText(titleEl.textContent, false);
+    }
+
+    // --- ÉVÉNEMENTS INTERACTIFS ---
+    speakerBtn.addEventListener("click", () => {
+      const currentQ = state.sessionQuestions[state.currentIndex];
+      if (currentQ) speakText(currentQ.target, !state.questionSolved);
+    });
+
+    replayBtn.addEventListener("click", () => {
+      const currentQ = state.sessionQuestions[state.currentIndex];
+      if (currentQ) speakText(currentQ.target, !state.questionSolved);
+    });
+
+    syllableBtn.addEventListener("click", activateSyllableHint);
+
+    speedBtn.addEventListener("click", () => {
+      state.slowMode = !state.slowMode;
+      if (state.slowMode) {
+        speedIcon.textContent = "🐢";
+        speedLabel.textContent = "Mode tortue";
+        speedBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800 border-2 border-emerald-300 transition-all cursor-pointer";
+      } else {
+        speedIcon.textContent = "🐇";
+        speedLabel.textContent = "Vitesse normale";
+        speedBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-600 border-2 border-slate-200 hover:border-sky-300 transition-all cursor-pointer";
+      }
+      const currentQ = state.sessionQuestions[state.currentIndex];
+      if (currentQ && (state.listensLeft > 0 || state.questionSolved)) {
+        speakText(currentQ.target, !state.questionSolved);
+      }
+    });
+
+    nextBtn.addEventListener("click", goToNextQuestion);
+    restartBtn.addEventListener("click", () => startSession(state.selectedCategory));
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        startSession(btn.dataset.cat);
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        const currentQ = state.sessionQuestions[state.currentIndex];
+        if (currentQ && !summaryScreen.classList.contains("flex")) {
+          speakText(currentQ.target, !state.questionSolved);
+        }
+      } else if (e.code === "Enter" && state.questionSolved) {
+        e.preventDefault();
+        goToNextQuestion();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      startSession("all");
+    });
+  </script>
+</body>
+</html>
