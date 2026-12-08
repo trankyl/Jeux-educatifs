@@ -1,1 +1,1126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Le Train des Syllabes — Jeu pour enfant de 5 ans</title>
+  <style>
+    :root {
+      --bg: #fdf8ee;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --blue: #0284c7;
+      --blue-light: #e0f2fe;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --radius: 22px;
+    }
 
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, var(--bg) 38%, #fef9c3 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+      color: #0f172a;
+    }
+
+    .stars-box {
+      background: var(--card);
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      font-size: 1.2rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .level-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .level-btn {
+      border: 3px solid transparent;
+      background: var(--card);
+      color: var(--ink);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .level-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .level-btn.active {
+      border-color: var(--accent);
+      background: #fff7ed;
+      color: var(--accent-dark);
+    }
+
+    main.game-card {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px 20px 28px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+      text-align: center;
+    }
+
+    .prompt-banner {
+      background: var(--blue-light);
+      color: #0369a1;
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+      font-weight: bold;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .target-syllable {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #fff;
+      border: 3px solid #fff;
+      border-radius: 12px;
+      padding: 4px 14px;
+      margin: 0 2px;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: bold;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--accent-dark);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .target-syllable:hover {
+      transform: translateY(-2px) scale(1.03);
+      background: var(--accent-dark);
+    }
+
+    .target-syllable:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    .target-syllable.speaking {
+      animation: pulseSyl 0.35s ease;
+    }
+
+    @keyframes pulseSyl {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .word-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .emoji-badge {
+      font-size: clamp(3.4rem, 9vw, 5rem);
+      line-height: 1.1;
+      user-select: none;
+    }
+
+    .listen-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #0369a1;
+      transition: transform 0.1s ease;
+    }
+
+    .listen-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0369a1;
+    }
+
+    .train-area {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 16px 0 20px;
+      padding: 10px 6px;
+    }
+
+    .locomotive {
+      background: #ef4444;
+      color: #fff;
+      border-radius: 18px 26px 12px 12px;
+      padding: 14px 16px;
+      font-size: 2rem;
+      box-shadow: 0 6px 0 #b91c1c;
+      user-select: none;
+    }
+
+    .wagon {
+      position: relative;
+      min-width: 116px;
+      background: #fef3c7;
+      border: 4px solid #d97706;
+      border-radius: 16px;
+      padding: 12px 12px 18px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #b45309;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+      font-family: inherit;
+    }
+
+    .wagon:hover {
+      transform: translateY(-4px);
+      background: #fde68a;
+    }
+
+    .wagon .pos-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #d97706;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .wagon .syllable-text {
+      display: block;
+      font-size: clamp(1.35rem, 3.2vw, 1.8rem);
+      font-weight: bold;
+      color: #1e293b;
+      letter-spacing: 1px;
+    }
+
+    .wagon.masked .syllable-text {
+      color: #b45309;
+      font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+    }
+
+    .wagon .wheels {
+      position: absolute;
+      bottom: -11px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .wheel {
+      width: 18px;
+      height: 18px;
+      background: #334155;
+      border: 3px solid #cbd5e1;
+      border-radius: 50%;
+    }
+
+    .wagon.correct {
+      background: var(--green-light);
+      border-color: var(--green);
+      box-shadow: 0 6px 0 #15803d;
+      transform: translateY(-6px);
+    }
+
+    .wagon.correct .pos-number {
+      background: var(--green);
+    }
+
+    .wagon.correct .syllable-text {
+      color: #14532d;
+    }
+
+    /* Choix du chiffre */
+    .number-choice-section {
+      margin: 14px 0 18px;
+    }
+
+    .number-choice-label {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #4c1d95;
+      margin-bottom: 10px;
+    }
+
+    .number-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .num-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      border: 4px solid var(--purple);
+      background: var(--purple-light);
+      color: #4c1d95;
+      font-family: inherit;
+      font-size: 1.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #5b21b6;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .num-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      background: #ddd6fe;
+    }
+
+    .num-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #5b21b6;
+    }
+
+    .num-btn:disabled {
+      cursor: default;
+    }
+
+    .num-btn.correct {
+      background: var(--green);
+      border-color: #15803d;
+      box-shadow: 0 5px 0 #15803d;
+      color: #fff;
+    }
+
+    .num-btn.wrong {
+      background: var(--red);
+      border-color: #b91c1c;
+      box-shadow: 0 5px 0 #b91c1c;
+      color: #fff;
+    }
+
+    .feedback-wrap {
+      min-height: 66px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .feedback {
+      font-size: 1.2rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .feedback.ok {
+      color: var(--green);
+    }
+
+    .feedback.try-again {
+      color: var(--red);
+    }
+
+    .auto-progress-track {
+      width: min(320px, 85%);
+      height: 8px;
+      background: #dcfce7;
+      border-radius: 999px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .auto-progress-track.active {
+      display: block;
+    }
+
+    .auto-progress-bar {
+      width: 100%;
+      height: 100%;
+      background: var(--green);
+      transform-origin: left center;
+      animation: shrinkBar 1.8s linear forwards;
+    }
+
+    @keyframes shrinkBar {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    .next-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--accent-dark);
+      display: none;
+    }
+
+    .next-btn.visible {
+      display: inline-block;
+    }
+
+    .next-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    .hint-note {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Panneau Parent */
+    .parent-wrapper {
+      width: 100%;
+      max-width: 820px;
+      margin-top: 20px;
+    }
+
+    .parent-toggle {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .parent-toggle:hover {
+      background: #cbd5e1;
+    }
+
+    .parent-panel {
+      display: none;
+      margin-top: 12px;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+      text-align: left;
+    }
+
+    .parent-panel.open {
+      display: block;
+    }
+
+    .parent-panel h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+    }
+
+    .parent-desc {
+      margin: 0 0 16px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .parent-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    .field input,
+    .field select {
+      padding: 9px 11px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .add-word-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .add-word-btn:hover {
+      background: #15803d;
+    }
+
+    .io-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 0;
+      margin-bottom: 10px;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .io-btn {
+      background: #f8fafc;
+      color: #1e293b;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .io-btn:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+
+    .parent-msg {
+      min-height: 22px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .custom-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .custom-chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .custom-chip button {
+      background: none;
+      border: none;
+      color: var(--red);
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚂 Le Train des Syllabes</h1>
+    <div class="stars-box">
+      <span>⭐</span>
+      <span id="starCount">0</span>
+    </div>
+  </header>
+
+  <div class="level-bar" role="group" aria-label="Choisir un niveau">
+    <button class="level-btn active" data-level="2">2 syllabes</button>
+    <button class="level-btn" data-level="3">3 syllabes</button>
+    <button class="level-btn" data-level="4">4 syllabes</button>
+  </div>
+
+  <main class="game-card">
+    <div class="prompt-banner" id="promptBanner">
+      <span>Quel est le numéro de la syllabe</span>
+      <button type="button" class="target-syllable" id="targetSyllableBtn" aria-label="Écouter la syllabe à trouver">
+        <span>🔊</span>
+        <span id="targetSyllableText">BA</span>
+      </button>
+      <span>?</span>
+    </div>
+
+    <div class="word-stage">
+      <div class="emoji-badge" id="wordEmoji" aria-hidden="true">⛵</div>
+      <button class="listen-btn" id="listenBtn" type="button">🔊 Écouter le mot</button>
+    </div>
+
+    <div class="train-area" id="trainArea"></div>
+
+    <div class="number-choice-section">
+      <div class="number-choice-label">Écoute bien et choisis le numéro de la syllabe :</div>
+      <div class="number-buttons" id="numberButtons" role="group" aria-label="Choisir le numéro de la syllabe"></div>
+    </div>
+
+    <div class="feedback-wrap">
+      <div class="feedback" id="feedback"></div>
+      <div class="auto-progress-track" id="autoProgressTrack" aria-hidden="true">
+        <div class="auto-progress-bar" id="autoProgressBar"></div>
+      </div>
+    </div>
+
+    <button class="next-btn" id="nextBtn" type="button">Passer tout de suite ➡️</button>
+
+    <p class="hint-note">
+      Astuce : clique sur la syllabe orange ou sur un wagon pour écouter les sons, puis appuie sur le bon chiffre !
+    </p>
+  </main>
+
+  <div class="parent-wrapper">
+    <button class="parent-toggle" id="parentToggle" type="button" aria-expanded="false">
+      🔒 Espace Parent : ajouter, importer ou exporter des mots
+    </button>
+
+    <section class="parent-panel" id="parentPanel" aria-label="Panneau parent">
+      <h2>Ajouter un mot découpé en syllabes</h2>
+      <p class="parent-desc">
+        Sépare les syllabes par un tiret (ex. : <strong>chaus-set-te</strong> ou <strong>di-no-sau-re</strong>). Tes mots personnalisés sont sauvegardés dans ce navigateur.
+      </p>
+
+      <form class="parent-form" id="parentForm">
+        <div class="field">
+          <label for="wordInput">Mot complet</label>
+          <input id="wordInput" type="text" placeholder="ex. chaussette" required />
+        </div>
+
+        <div class="field">
+          <label for="syllablesInput">Syllabes (avec « - »)</label>
+          <input id="syllablesInput" type="text" placeholder="ex. chaus-set-te" required />
+        </div>
+
+        <div class="field">
+          <label for="targetPosSelect">Syllabe cible</label>
+          <select id="targetPosSelect">
+            <option value="0">Syllabe n° 1</option>
+            <option value="1">Syllabe n° 2</option>
+            <option value="2">Syllabe n° 3</option>
+            <option value="3">Syllabe n° 4</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="emojiInput">Emoji (optionnel)</label>
+          <input id="emojiInput" type="text" placeholder="🧦" maxlength="4" />
+        </div>
+
+        <button class="add-word-btn" type="submit">+ Ajouter le mot</button>
+      </form>
+
+      <div class="io-toolbar">
+        <button class="io-btn" id="exportAllBtn" type="button">📤 Exporter tous les mots (.json)</button>
+        <button class="io-btn" id="importWordsBtn" type="button">📥 Importer de nouveaux mots (.json)</button>
+        <input id="importFileInput" type="file" accept=".json,application/json" hidden />
+      </div>
+
+      <div class="parent-msg" id="parentMsg"></div>
+
+      <div class="custom-list" id="customList"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "train_syllabes_custom_words_v1";
+    const AUTO_ADVANCE_DELAY_MS = 1800;
+
+    const DEFAULT_WORDS = [
+      // 2 syllabes
+      { word: "bateau", emoji: "⛵", syllables: ["BA", "TEAU"], targetIndex: 0 },
+      { word: "lapin", emoji: "🐰", syllables: ["LA", "PIN"], targetIndex: 0 },
+      { word: "tortue", emoji: "🐢", syllables: ["TOR", "TUE"], targetIndex: 0 },
+      { word: "gâteau", emoji: "🎂", syllables: ["GÂ", "TEAU"], targetIndex: 0 },
+      { word: "ballon", emoji: "🎈", syllables: ["BAL", "LON"], targetIndex: 1 },
+      { word: "mouton", emoji: "🐑", syllables: ["MOU", "TON"], targetIndex: 1 },
+      { word: "chapeau", emoji: "👒", syllables: ["CHA", "PEAU"], targetIndex: 1 },
+      { word: "citron", emoji: "🍋", syllables: ["CI", "TRON"], targetIndex: 1 },
+
+      // 3 syllabes
+      { word: "banane", emoji: "🍌", syllables: ["BA", "NA", "NE"], targetIndex: 1 },
+      { word: "tomate", emoji: "🍅", syllables: ["TO", "MA", "TE"], targetIndex: 1 },
+      { word: "éléphant", emoji: "🐘", syllables: ["É", "LÉ", "PHANT"], targetIndex: 1 },
+      { word: "chocolat", emoji: "🍫", syllables: ["CHO", "CO", "LAT"], targetIndex: 1 },
+      { word: "papillon", emoji: "🦋", syllables: ["PA", "PI", "LLON"], targetIndex: 0 },
+      { word: "camion", emoji: "🚚", syllables: ["CA", "MI", "ON"], targetIndex: 2 },
+      { word: "ananas", emoji: "🍍", syllables: ["A", "NA", "NAS"], targetIndex: 2 },
+      { word: "téléphone", emoji: "☎️", syllables: ["TÉ", "LÉ", "PHONE"], targetIndex: 0 },
+
+      // 4 syllabes
+      { word: "dinosaure", emoji: "🦕", syllables: ["DI", "NO", "SAU", "RE"], targetIndex: 2 },
+      { word: "hippopotame", emoji: "🦛", syllables: ["HIP", "PO", "PO", "TAME"], targetIndex: 1 },
+      { word: "hélicoptère", emoji: "🚁", syllables: ["HÉ", "LI", "COP", "TÈRE"], targetIndex: 3 },
+      { word: "coccinelle", emoji: "🐞", syllables: ["COC", "CI", "NEL", "LE"], targetIndex: 0 }
+    ];
+
+    function normalizeWordEntry(entry) {
+      if (!entry || typeof entry !== "object") return null;
+      const word = typeof entry.word === "string" ? entry.word.trim() : "";
+      if (!word) return null;
+
+      let syllables = [];
+      if (Array.isArray(entry.syllables)) {
+        syllables = entry.syllables
+          .map((s) => (typeof s === "string" ? s.trim().toUpperCase() : ""))
+          .filter(Boolean);
+      } else if (typeof entry.syllables === "string") {
+        syllables = entry.syllables
+          .split("-")
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean);
+      }
+
+      if (syllables.length < 2 || syllables.length > 4) return null;
+
+      const targetIndex = Number(entry.targetIndex);
+      if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex >= syllables.length) {
+        return null;
+      }
+
+      const emoji = typeof entry.emoji === "string" && entry.emoji.trim() ? entry.emoji.trim() : "⭐";
+      return { word, emoji, syllables, targetIndex };
+    }
+
+    function isDuplicateWord(entry, list) {
+      const key = `${entry.word.toLowerCase()}|${entry.syllables.join("-")}|${entry.targetIndex}`;
+      return list.some(
+        (item) => `${item.word.toLowerCase()}|${item.syllables.join("-")}|${item.targetIndex}` === key
+      );
+    }
+
+    function loadCustomWords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map(normalizeWordEntry).filter(Boolean);
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomWords(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    let customWords = loadCustomWords();
+    let currentLevel = 2;
+    let currentItem = null;
+    let stars = 0;
+    let solvedCurrent = false;
+    let autoAdvanceTimer = null;
+
+    const starCountEl = document.getElementById("starCount");
+    const targetSyllableBtnEl = document.getElementById("targetSyllableBtn");
+    const targetSyllableTextEl = document.getElementById("targetSyllableText");
+    const wordEmojiEl = document.getElementById("wordEmoji");
+    const trainAreaEl = document.getElementById("trainArea");
+    const numberButtonsEl = document.getElementById("numberButtons");
+    const feedbackEl = document.getElementById("feedback");
+    const autoProgressTrackEl = document.getElementById("autoProgressTrack");
+    const autoProgressBarEl = document.getElementById("autoProgressBar");
+    const nextBtnEl = document.getElementById("nextBtn");
+    const listenBtnEl = document.getElementById("listenBtn");
+
+    const parentToggleEl = document.getElementById("parentToggle");
+    const parentPanelEl = document.getElementById("parentPanel");
+    const parentFormEl = document.getElementById("parentForm");
+    const wordInputEl = document.getElementById("wordInput");
+    const syllablesInputEl = document.getElementById("syllablesInput");
+    const targetPosSelectEl = document.getElementById("targetPosSelect");
+    const emojiInputEl = document.getElementById("emojiInput");
+    const exportAllBtnEl = document.getElementById("exportAllBtn");
+    const importWordsBtnEl = document.getElementById("importWordsBtn");
+    const importFileInputEl = document.getElementById("importFileInput");
+    const parentMsgEl = document.getElementById("parentMsg");
+    const customListEl = document.getElementById("customList");
+
+    function clearAutoAdvance() {
+      if (autoAdvanceTimer !== null) {
+        clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = null;
+      }
+      autoProgressTrackEl.classList.remove("active");
+    }
+
+    function getAllWords() {
+      return [...DEFAULT_WORDS, ...customWords];
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "fr-FR";
+      utterance.rate = 0.88;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function pickNextWord() {
+      clearAutoAdvance();
+      solvedCurrent = false;
+      nextBtnEl.classList.remove("visible");
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+
+      const pool = getAllWords().filter((item) => item.syllables.length === currentLevel);
+      if (pool.length === 0) {
+        targetSyllableTextEl.textContent = "—";
+        targetSyllableBtnEl.disabled = true;
+        wordEmojiEl.textContent = "🚂";
+        trainAreaEl.innerHTML = `<p style="color:#64748b;">Aucun mot de ${currentLevel} syllabes pour l'instant.</p>`;
+        numberButtonsEl.innerHTML = "";
+        return;
+      }
+
+      targetSyllableBtnEl.disabled = false;
+      const candidates = pool.length > 1 ? pool.filter((item) => item !== currentItem) : pool;
+      currentItem = candidates[Math.floor(Math.random() * candidates.length)];
+
+      const targetSyl = currentItem.syllables[currentItem.targetIndex];
+      targetSyllableTextEl.textContent = targetSyl;
+      targetSyllableBtnEl.setAttribute("aria-label", `Écouter la syllabe ${targetSyl}`);
+      wordEmojiEl.textContent = currentItem.emoji || "⭐";
+
+      renderTrain();
+      renderNumberButtons();
+      speak(currentItem.word);
+    }
+
+    function renderTrain() {
+      trainAreaEl.innerHTML = '<div class="locomotive" aria-hidden="true">🚂</div>';
+
+      currentItem.syllables.forEach((syl, idx) => {
+        const wagon = document.createElement("button");
+        wagon.type = "button";
+        wagon.className = "wagon masked";
+        wagon.dataset.index = String(idx);
+        wagon.setAttribute("aria-label", `Écouter le wagon numéro ${idx + 1}`);
+        wagon.innerHTML = `
+          <span class="pos-number">${idx + 1}</span>
+          <span class="syllable-text">?</span>
+          <span class="wheels" aria-hidden="true">
+            <span class="wheel"></span>
+            <span class="wheel"></span>
+          </span>
+        `;
+
+        wagon.addEventListener("click", () => {
+          speak(currentItem.syllables[idx].toLowerCase());
+        });
+        trainAreaEl.appendChild(wagon);
+      });
+    }
+
+    function renderNumberButtons() {
+      numberButtonsEl.innerHTML = "";
+      const total = currentItem.syllables.length;
+
+      for (let i = 0; i < total; i += 1) {
+        const num = i + 1;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "num-btn";
+        btn.textContent = String(num);
+        btn.setAttribute("aria-label", `Choisir le chiffre ${num}`);
+        btn.addEventListener("click", () => handleNumberChoice(i, btn));
+        numberButtonsEl.appendChild(btn);
+      }
+    }
+
+    function handleNumberChoice(chosenIndex, btnEl) {
+      if (solvedCurrent) return;
+
+      if (chosenIndex === currentItem.targetIndex) {
+        solvedCurrent = true;
+        btnEl.classList.add("correct");
+        numberButtonsEl.querySelectorAll(".num-btn").forEach((b) => {
+          b.disabled = true;
+        });
+
+        const matchingWagon = trainAreaEl.querySelector(`.wagon[data-index="${chosenIndex}"]`);
+        if (matchingWagon) {
+          matchingWagon.classList.remove("masked");
+          matchingWagon.classList.add("correct");
+          const sylEl = matchingWagon.querySelector(".syllable-text");
+          if (sylEl) sylEl.textContent = currentItem.syllables[chosenIndex];
+        }
+
+        stars += 1;
+        starCountEl.textContent = stars;
+
+        const posNumber = chosenIndex + 1;
+        const syl = currentItem.syllables[chosenIndex];
+        feedbackEl.className = "feedback ok";
+        feedbackEl.textContent = `Bravo ! « ${syl} » est la syllabe n° ${posNumber} !`;
+        speak(`Bravo, syllabe numéro ${posNumber}`);
+
+        autoProgressTrackEl.classList.add("active");
+        autoProgressBarEl.style.animation = "none";
+        void autoProgressBarEl.offsetWidth;
+        autoProgressBarEl.style.animation = `shrinkBar ${AUTO_ADVANCE_DELAY_MS}ms linear forwards`;
+
+        nextBtnEl.classList.add("visible");
+        autoAdvanceTimer = setTimeout(() => {
+          pickNextWord();
+        }, AUTO_ADVANCE_DELAY_MS);
+      } else {
+        btnEl.classList.add("wrong");
+        feedbackEl.className = "feedback try-again";
+        feedbackEl.textContent = "Pas tout à fait ! Écoute bien et essaie un autre chiffre.";
+        setTimeout(() => btnEl.classList.remove("wrong"), 650);
+      }
+    }
+
+    function renderCustomWordsList() {
+      customListEl.innerHTML = "";
+      if (customWords.length === 0) {
+        customListEl.innerHTML = '<span style="color:#64748b;font-size:0.88rem;">Aucun mot personnalisé pour le moment.</span>';
+        return;
+      }
+
+      customWords.forEach((item, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "custom-chip";
+        chip.innerHTML = `
+          <span>${item.emoji || "⭐"} <strong>${item.word}</strong> (${item.syllables.join("-")}) — n° ${item.targetIndex + 1}</span>
+          <button type="button" aria-label="Supprimer ${item.word}" title="Supprimer">×</button>
+        `;
+        chip.querySelector("button").addEventListener("click", () => {
+          customWords.splice(idx, 1);
+          saveCustomWords(customWords);
+          renderCustomWordsList();
+          parentMsgEl.style.color = "#334155";
+          parentMsgEl.textContent = `Mot « ${item.word} » supprimé.`;
+        });
+        customListEl.appendChild(chip);
+      });
+    }
+
+    exportAllBtnEl.addEventListener("click", () => {
+      const allWords = getAllWords();
+      const payload = {
+        app: "Le Train des Syllabes",
+        exportedAt: new Date().toISOString(),
+        words: allWords
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "train-syllabes-tous-les-mots.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+
+      parentMsgEl.style.color = "#16a34a";
+      parentMsgEl.textContent = `Exporté : ${allWords.length} mots au total (${DEFAULT_WORDS.length} de base + ${customWords.length} personnalisés).`;
+    });
+
+    importWordsBtnEl.addEventListener("click", () => {
+      importFileInputEl.value = "";
+      importFileInputEl.click();
+    });
+
+    importFileInputEl.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        const rawList = Array.isArray(data) ? data : Array.isArray(data.words) ? data.words : null;
+
+        if (!rawList) {
+          parentMsgEl.style.color = "#dc2626";
+          parentMsgEl.textContent = "Format JSON non reconnu : un tableau de mots ou un objet contenant « words » est attendu.";
+          return;
+        }
+
+        let addedCount = 0;
+        let skippedCount = 0;
+        const existingPool = getAllWords();
+
+        for (const rawItem of rawList) {
+          const normalized = normalizeWordEntry(rawItem);
+          if (!normalized) {
+            skippedCount += 1;
+            continue;
+          }
+          if (isDuplicateWord(normalized, existingPool)) {
+            skippedCount += 1;
+            continue;
+          }
+          customWords.push(normalized);
+          existingPool.push(normalized);
+          addedCount += 1;
+        }
+
+        saveCustomWords(customWords);
+        renderCustomWordsList();
+
+        parentMsgEl.style.color = addedCount > 0 ? "#16a34a" : "#334155";
+        parentMsgEl.textContent =
+          `Import terminé : ${addedCount} nouveau(x) mot(s) ajouté(s)` +
+          (skippedCount > 0 ? `, ${skippedCount} ignoré(s) (doublons ou invalides).` : ".");
+      } catch {
+        parentMsgEl.style.color = "#dc2626";
+        parentMsgEl.textContent = "Impossible de lire ce fichier JSON. Vérifie qu'il est bien valide.";
+      }
+    });
+
+    targetSyllableBtnEl.addEventListener("click", () => {
+      if (!currentItem) return;
+      const targetSyl = currentItem.syllables[currentItem.targetIndex];
+      speak(targetSyl.toLowerCase());
+      targetSyllableBtnEl.classList.remove("speaking");
+      void targetSyllableBtnEl.offsetWidth;
+      targetSyllableBtnEl.classList.add("speaking");
+    });
+
+    parentToggleEl.addEventListener("click", () => {
+      const isOpen = parentPanelEl.classList.toggle("open");
+      parentToggleEl.setAttribute("aria-expanded", String(isOpen));
+      renderCustomWordsList();
+    });
+
+    parentFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const word = wordInputEl.value.trim();
+      const rawSyl = syllablesInputEl.value.trim();
+      const syllables = rawSyl
+        .split("-")
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean);
+      const targetIndex = Number(targetPosSelectEl.value);
+      const emoji = emojiInputEl.value.trim() || "⭐";
+
+      if (!word) {
+        parentMsgEl.style.color = "#dc2626";
+        parentMsgEl.textContent = "Merci d'indiquer le mot complet.";
+        return;
+      }
+
+      if (syllables.length < 2 || syllables.length > 4) {
+        parentMsgEl.style.color = "#dc2626";
+        parentMsgEl.textContent = "Merci de saisir entre 2 et 4 syllabes séparées par des tirets « - ». ";
+        return;
+      }
+
+      if (targetIndex >= syllables.length) {
+        parentMsgEl.style.color = "#dc2626";
+        parentMsgEl.textContent = `Ce mot n'a que ${syllables.length} syllabes : choisis une syllabe cible entre la n° 1 et la n° ${syllables.length}.`;
+        return;
+      }
+
+      const newEntry = { word, emoji, syllables, targetIndex };
+      customWords.push(newEntry);
+      saveCustomWords(customWords);
+      renderCustomWordsList();
+
+      parentMsgEl.style.color = "#16a34a";
+      parentMsgEl.textContent = `Ajouté : « ${word} » (${syllables.join(" - ")}, cible n° ${targetIndex + 1}) !`;
+
+      wordInputEl.value = "";
+      syllablesInputEl.value = "";
+      emojiInputEl.value = "";
+      wordInputEl.focus();
+    });
+
+    document.querySelectorAll(".level-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".level-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentLevel = Number(btn.dataset.level);
+        pickNextWord();
+      });
+    });
+
+    listenBtnEl.addEventListener("click", () => {
+      if (currentItem) speak(currentItem.word);
+    });
+
+    nextBtnEl.addEventListener("click", pickNextWord);
+
+    pickNextWord();
+  </script>
+</body>
+</html>
