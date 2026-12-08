@@ -1,0 +1,308 @@
+{
+  "app": "Le Train des Syllabes",
+  "exportedAt": "2026-12-08T01:43:34.883Z",
+  "words": [
+    {
+      "word": "bateau",
+      "emoji": "⛵",
+      "syllables": [
+        "BA",
+        "TEAU"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "lapin",
+      "emoji": "🐰",
+      "syllables": [
+        "LA",
+        "PIN"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "tortue",
+      "emoji": "🐢",
+      "syllables": [
+        "TOR",
+        "TUE"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "gâteau",
+      "emoji": "🎂",
+      "syllables": [
+        "GÂ",
+        "TEAU"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "ballon",
+      "emoji": "🎈",
+      "syllables": [
+        "BAL",
+        "LON"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "mouton",
+      "emoji": "🐑",
+      "syllables": [
+        "MOU",
+        "TON"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "chapeau",
+      "emoji": "👒",
+      "syllables": [
+        "CHA",
+        "PEAU"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "citron",
+      "emoji": "🍋",
+      "syllables": [
+        "CI",
+        "TRON"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "banane",
+      "emoji": "🍌",
+      "syllables": [
+        "BA",
+        "NA",
+        "NE"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "tomate",
+      "emoji": "🍅",
+      "syllables": [
+        "TO",
+        "MA",
+        "TE"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "éléphant",
+      "emoji": "🐘",
+      "syllables": [
+        "É",
+        "LÉ",
+        "PHANT"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "chocolat",
+      "emoji": "🍫",
+      "syllables": [
+        "CHO",
+        "CO",
+        "LAT"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "papillon",
+      "emoji": "🦋",
+      "syllables": [
+        "PA",
+        "PI",
+        "LLON"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "camion",
+      "emoji": "🚚",
+      "syllables": [
+        "CA",
+        "MI",
+        "ON"
+      ],
+      "targetIndex": 2
+    },
+    {
+      "word": "ananas",
+      "emoji": "🍍",
+      "syllables": [
+        "A",
+        "NA",
+        "NAS"
+      ],
+      "targetIndex": 2
+    },
+    {
+      "word": "téléphone",
+      "emoji": "☎️",
+      "syllables": [
+        "TÉ",
+        "LÉ",
+        "PHONE"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "dinosaure",
+      "emoji": "🦕",
+      "syllables": [
+        "DI",
+        "NO",
+        "SAU",
+        "RE"
+      ],
+      "targetIndex": 2
+    },
+    {
+      "word": "hippopotame",
+      "emoji": "🦛",
+      "syllables": [
+        "HIP",
+        "PO",
+        "PO",
+        "TAME"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "hélicoptère",
+      "emoji": "🚁",
+      "syllables": [
+        "HÉ",
+        "LI",
+        "COP",
+        "TÈRE"
+      ],
+      "targetIndex": 3
+    },
+    {
+      "word": "coccinelle",
+      "emoji": "🐞",
+      "syllables": [
+        "COC",
+        "CI",
+        "NEL",
+        "LE"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "papillon",
+      "emoji": "⭐",
+      "syllables": [
+        "PA",
+        "PI",
+        "LLON"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "poilu",
+      "emoji": "⭐",
+      "syllables": [
+        "POI",
+        "LU"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "allumette",
+      "emoji": "⭐",
+      "syllables": [
+        "A",
+        "LLU",
+        "MET",
+        "TE"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "lunette",
+      "emoji": "⭐",
+      "syllables": [
+        "LU",
+        "NET",
+        "TE"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "lumiere",
+      "emoji": "⭐",
+      "syllables": [
+        "LU",
+        "MI",
+        "E",
+        "RE"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "lutin",
+      "emoji": "⭐",
+      "syllables": [
+        "LU",
+        "TIN"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "robot",
+      "emoji": "⭐",
+      "syllables": [
+        "RO",
+        "BOT"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "arrosoir",
+      "emoji": "⭐",
+      "syllables": [
+        "AR",
+        "RO",
+        "SOIR"
+      ],
+      "targetIndex": 1
+    },
+    {
+      "word": "moto",
+      "emoji": "⭐",
+      "syllables": [
+        "MO",
+        "TO"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "mouton",
+      "emoji": "⭐",
+      "syllables": [
+        "MOU",
+        "TON"
+      ],
+      "targetIndex": 0
+    },
+    {
+      "word": "ami",
+      "emoji": "⭐",
+      "syllables": [
+        "A",
+        "MI"
+      ],
+      "targetIndex": 0
+    }
+  ]
+}
