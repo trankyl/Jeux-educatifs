@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les Détectives des Noms !</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (arrondie et très lisible pour les enfants) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #fef3c7 0%, #e0f2fe 50%, #f3e8ff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Effet de bouton bulle 3D */
+        .btn-bubble {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+        }
+        .btn-bubble:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Styles des mots cliquables */
+        .word-chip {
+            display: inline-block;
+            padding: 4px 10px;
+            margin: 4px 3px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background-color: transparent;
+            border: 3px solid transparent;
+            line-height: 1.4;
+        }
+
+        .word-chip.interactive:hover {
+            background-color: #fef08a;
+            transform: scale(1.08);
+            border-color: #eab308;
+        }
+
+        /* Mot en cours de lecture */
+        .word-chip.reading-highlight {
+            background-color: #fde047;
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(234, 179, 8, 0.4);
+        }
+
+        /* Bonne réponse : Nom Propre (Violet / Doré) */
+        .word-chip.found-proper {
+            background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
+            color: #fef08a !important;
+            border-color: #facc15;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(147, 51, 234, 0.3);
+            cursor: default;
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Bonne réponse : Nom Commun (Vert / Bleu) */
+        .word-chip.found-common {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff !important;
+            border-color: #6ee7b7;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+            cursor: default;
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Animation de tremblement doux pour mauvaise réponse */
+        .shake {
+            animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+            background-color: #fecaca !important;
+            border-color: #ef4444 !important;
+        }
+
+        /* Effet d'indice lumineux */
+        .hint-glow {
+            animation: pulseGlow 1.5s infinite;
+            background-color: #fef08a !important;
+            border-color: #f59e0b !important;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); transform: scale(1); }
+            50% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); transform: scale(1.08); }
+        }
+
+        /* Animation flottante pour la mascotte */
+        .float-anim {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* Canvas pour les confettis */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col items-center">
+
+    <!-- Canvas pour les confettis et étoiles -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- En-tête de l'application -->
+    <header class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 bg-white/80 backdrop-blur-md p-4 rounded-3xl shadow-lg border-4 border-white">
+        <div class="flex items-center gap-3">
+            <div class="text-4xl sm:text-5xl float-anim">🕵️‍♀️</div>
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-purple-700 leading-tight">
+                    Les Détectives des Noms
+                </h1>
+                <p class="text-sm sm:text-base text-slate-500 font-medium">
+                    Découvre les noms propres et les noms communs !
+                </p>
+            </div>
+        </div>
+
+        <!-- Sélecteur d'histoires -->
+        <div id="story-selector" class="flex flex-wrap justify-center gap-2">
+            <!-- Généré en JS -->
+        </div>
+    </header>
+
+    <!-- Conteneur principal du jeu -->
+    <main class="w-full max-w-4xl flex flex-col gap-5 relative z-10">
+
+        <!-- Barre d'étapes (Stepper) -->
+        <div class="flex items-center justify-between bg-white/90 rounded-3xl p-3 sm:p-4 shadow-md border-2 border-purple-100">
+            <!-- Étape 1 -->
+            <div id="step-indicator-1" class="flex items-center gap-2 px-3 py-2 rounded-2xl transition-all duration-300 bg-amber-400 text-amber-950 font-bold shadow-sm">
+                <span class="w-7 h-7 flex items-center justify-center rounded-full bg-white text-amber-600 text-sm">1</span>
+                <span class="text-sm sm:text-base hidden sm:inline">Écoute</span>
+                <span class="text-sm sm:hidden">🎧</span>
+            </div>
+            <div class="h-1 flex-1 mx-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="progress-line-1" class="h-full bg-purple-500 w-0 transition-all duration-500"></div>
+            </div>
+            <!-- Étape 2 -->
+            <div id="step-indicator-2" class="flex items-center gap-2 px-3 py-2 rounded-2xl transition-all duration-300 bg-slate-100 text-slate-400 font-bold">
+                <span class="w-7 h-7 flex items-center justify-center rounded-full bg-white text-slate-400 text-sm">2</span>
+                <span class="text-sm sm:text-base hidden sm:inline">Noms propres</span>
+                <span class="text-sm sm:hidden">👑</span>
+            </div>
+            <div class="h-1 flex-1 mx-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="progress-line-2" class="h-full bg-emerald-500 w-0 transition-all duration-500"></div>
+            </div>
+            <!-- Étape 3 -->
+            <div id="step-indicator-3" class="flex items-center gap-2 px-3 py-2 rounded-2xl transition-all duration-300 bg-slate-100 text-slate-400 font-bold">
+                <span class="w-7 h-7 flex items-center justify-center rounded-full bg-white text-slate-400 text-sm">3</span>
+                <span class="text-sm sm:text-base hidden sm:inline">Noms communs</span>
+                <span class="text-sm sm:hidden">🍎</span>
+            </div>
+        </div>
+
+        <!-- Boîte de consigne & Mascotte -->
+        <div id="instruction-box" class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-sky-200 flex flex-col sm:flex-row items-center justify-between gap-4 transition-all duration-300">
+            <div class="flex items-center gap-4">
+                <div id="mascot-emoji" class="text-4xl sm:text-5xl bg-sky-100 p-3 rounded-2xl">🦉</div>
+                <div>
+                    <p id="instruction-text" class="text-lg sm:text-2xl font-bold text-slate-800 leading-snug">
+                        Clique sur "Lire l'histoire" pour commencer !
+                    </p>
+                    <p id="feedback-text" class="text-sm sm:text-base font-medium text-sky-600 mt-1 min-h-[1.5rem]">
+                        Ouvre bien tes oreilles !
+                    </p>
+                </div>
+            </div>
+
+            <!-- Compteur de progression (caché pendant la lecture) -->
+            <div id="counter-badge" class="hidden shrink-0 px-5 py-2.5 rounded-2xl font-bold text-lg sm:text-xl shadow-inner border-2">
+                0 / 0
+            </div>
+        </div>
+
+        <!-- Zone de l'histoire -->
+        <div id="story-card" class="bg-white rounded-[2rem] p-6 sm:p-10 shadow-xl border-4 border-white relative">
+            <div class="flex items-center justify-center gap-3 mb-6">
+                <span id="story-emoji" class="text-4xl">🐶</span>
+                <h2 id="story-title" class="text-2xl sm:text-3xl font-bold text-center text-slate-800">
+                    Titre de l'histoire
+                </h2>
+            </div>
+
+            <!-- Texte cliquable -->
+            <div id="story-text" class="text-2xl sm:text-3xl leading-relaxed sm:leading-loose text-slate-700 text-center font-medium select-none">
+                <!-- Mots injectés par JS -->
+            </div>
+
+            <!-- Barre d'actions sous le texte -->
+            <div class="mt-8 pt-6 border-t-2 border-slate-100 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <!-- Bouton Lire l'histoire -->
+                <button id="btn-read" class="btn-bubble bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-lg sm:text-xl px-6 py-3.5 rounded-2xl flex items-center gap-2 cursor-pointer">
+                    <span>🔊</span> <span id="btn-read-label">Lire l'histoire</span>
+                </button>
+
+                <!-- Bouton Passer à l'exercice (visible à l'étape 1) -->
+                <button id="btn-skip" class="btn-bubble bg-sky-500 hover:bg-sky-400 text-white font-bold text-lg sm:text-xl px-6 py-3.5 rounded-2xl flex items-center gap-2 cursor-pointer">
+                    <span>Passer à l'exercice</span> <span>➡️</span>
+                </button>
+
+                <!-- Bouton Indice (visible aux étapes 2 et 3) -->
+                <button id="btn-hint" class="hidden btn-bubble bg-pink-500 hover:bg-pink-400 text-white font-bold text-lg sm:text-xl px-6 py-3.5 rounded-2xl flex items-center gap-2 cursor-pointer">
+                    <span>💡</span> <span>Indice</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Légende discrète des couleurs -->
+        <div class="flex flex-wrap justify-center gap-4 text-sm sm:text-base font-bold text-slate-600">
+            <div class="flex items-center gap-2 bg-white/80 px-4 py-2 rounded-full shadow-sm">
+                <span class="w-5 h-5 rounded-full bg-purple-600 border-2 border-yellow-300 inline-block"></span>
+                <span>Nom propre (majuscule, unique)</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white/80 px-4 py-2 rounded-full shadow-sm">
+                <span class="w-5 h-5 rounded-full bg-emerald-500 border-2 border-emerald-200 inline-block"></span>
+                <span>Nom commun (un, une, le, la)</span>
+            </div>
+        </div>
+
+        <!-- Écran de félicitations (Modal intégré) -->
+        <div id="victory-screen" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+            <div class="bg-white rounded-[2.5rem] p-6 sm:p-10 max-w-2xl w-full shadow-2xl border-8 border-yellow-300 text-center transform transition-all animate-[popIn_0.5s_ease]">
+                <div class="text-6xl sm:text-7xl mb-2 animate-bounce">🏆🎉</div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-purple-700 mb-2">
+                    Bravo, super détective !
+                </h2>
+                <p class="text-lg sm:text-xl text-slate-600 font-medium mb-6">
+                    Tu as trouvé tous les noms de cette histoire !
+                </p>
+
+                <!-- Récapitulatif -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 text-left">
+                    <div class="bg-purple-50 p-4 rounded-2xl border-2 border-purple-200">
+                        <h3 class="font-bold text-purple-800 text-lg mb-2 flex items-center gap-2">
+                            <span>👑</span> Noms propres
+                        </h3>
+                        <div id="summary-proper" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-200">
+                        <h3 class="font-bold text-emerald-800 text-lg mb-2 flex items-center gap-2">
+                            <span>🍎</span> Noms communs
+                        </h3>
+                        <div id="summary-common" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- Boutons d'action finaux -->
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button id="btn-replay" class="btn-bubble bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-lg sm:text-xl px-7 py-3.5 rounded-2xl flex items-center gap-2 cursor-pointer">
+                        <span>🔄</span> <span>Rejouer</span>
+                    </button>
+                    <button id="btn-next-story" class="btn-bubble bg-purple-600 hover:bg-purple-500 text-white font-bold text-lg sm:text-xl px-7 py-3.5 rounded-2xl flex items-center gap-2 cursor-pointer">
+                        <span>Histoire suivante</span> <span>🚀</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. DONNÉES : HISTOIRES ADAPTÉES AUX 7 ANS
+        // ==========================================
+        const STORIES = [
+            {
+                id: 0,
+                title: "Le chien de Léo",
+                emoji: "🐶",
+                text: "Léo habite à Paris avec son chien Rex. Chaque matin, ils jouent dans le parc avec une balle rouge.",
+                properNouns: ["Léo", "Paris", "Rex"],
+                commonNouns: ["chien", "matin", "parc", "balle"]
+            },
+            {
+                id: 1,
+                title: "La balade de Maya",
+                emoji: "🚲",
+                text: "Maya va à Lyon sur son vélo. Elle voit un gros chat sur le toit de la maison.",
+                properNouns: ["Maya", "Lyon"],
+                commonNouns: ["vélo", "chat", "toit", "maison"]
+            },
+            {
+                id: 2,
+                title: "Le goûter d'Emma",
+                emoji: "🍎",
+                text: "Emma mange une pomme avec son ami Lucas. Ils regardent un oiseau dans un arbre.",
+                properNouns: ["Emma", "Lucas"],
+                commonNouns: ["pomme", "ami", "oiseau", "arbre"]
+            },
+            {
+                id: 3,
+                title: "Vacances au Québec",
+                emoji: "🍁",
+                text: "En été, Noé visite le Québec avec sa maman. Ils mangent une crêpe près du lac.",
+                properNouns: ["Noé", "Québec"],
+                commonNouns: ["été", "maman", "crêpe", "lac"]
+            }
+        ];
+
+        // ==========================================
+        // 2. ÉTAT DE L'APPLICATION
+        // ==========================================
+        let currentStoryIndex = 0;
+        let currentStep = 1; // 1: Lecture, 2: Noms propres, 3: Noms communs, 4: Victoire
+        let foundProper = new Set();
+        let foundCommon = new Set();
+        let isReading = false;
+        let audioCtx = null;
+
+        // Éléments du DOM
+        const storySelectorEl = document.getElementById('story-selector');
+        const storyEmojiEl = document.getElementById('story-emoji');
+        const storyTitleEl = document.getElementById('story-title');
+        const storyTextEl = document.getElementById('story-text');
+        const instructionBox = document.getElementById('instruction-box');
+        const mascotEmoji = document.getElementById('mascot-emoji');
+        const instructionText = document.getElementById('instruction-text');
+        const feedbackText = document.getElementById('feedback-text');
+        const counterBadge = document.getElementById('counter-badge');
+
+        const btnRead = document.getElementById('btn-read');
+        const btnReadLabel = document.getElementById('btn-read-label');
+        const btnSkip = document.getElementById('btn-skip');
+        const btnHint = document.getElementById('btn-hint');
+
+        const step1El = document.getElementById('step-indicator-1');
+        const step2El = document.getElementById('step-indicator-2');
+        const step3El = document.getElementById('step-indicator-3');
+        const line1El = document.getElementById('progress-line-1');
+        const line2El = document.getElementById('progress-line-2');
+
+        const victoryScreen = document.getElementById('victory-screen');
+        const summaryProper = document.getElementById('summary-proper');
+        const summaryCommon = document.getElementById('summary-common');
+        const btnReplay = document.getElementById('btn-replay');
+        const btnNextStory = document.getElementById('btn-next-story');
+
+        // ==========================================
+        // 3. EFFETS SONORES (Web Audio API sans fichiers externes)
+        // ==========================================
+        function playSound(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // Do
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // Mi
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // Sol
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                } else if (type === 'error') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.setValueAtTime(180, now + 0.12);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'fanfare') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'sine';
+                        o.frequency.setValueAtTime(freq, now + i * 0.12);
+                        g.gain.setValueAtTime(0.12, now + i * 0.12);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.12 + 0.4);
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.start(now + i * 0.12);
+                        o.stop(now + i * 0.12 + 0.4);
+                    });
+                }
+            } catch (e) {
+                console.warn("Audio non supporté", e);
+            }
+        }
+
+        // ==========================================
+        // 4. SYNTHÈSE VOCALE (Web Speech API)
+        // ==========================================
+        function speak(text, onEndCallback = null) {
+            if (!('speechSynthesis' in window)) {
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+            window.speechSynthesis.cancel(); // Arrête toute lecture précédente
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'fr-FR';
+            utterance.rate = 0.88; // Vitesse douce pour un enfant de 7 ans
+            utterance.pitch = 1.05;
+
+            // Cherche une voix française si disponible
+            const voices = window.speechSynthesis.getVoices();
+            const frVoice = voices.find(v => v.lang.startsWith('fr-FR') || v.lang.startsWith('fr-CA')) || voices.find(v => v.lang.startsWith('fr'));
+            if (frVoice) utterance.voice = frVoice;
+
+            utterance.onend = () => {
+                if (onEndCallback) onEndCallback();
+            };
+            utterance.onerror = () => {
+                if (onEndCallback) onEndCallback();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopReading() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isReading = false;
+            btnReadLabel.textContent = "Lire l'histoire";
+            document.querySelectorAll('.word-chip').forEach(el => el.classList.remove('reading-highlight'));
+        }
+
+        // ==========================================
+        // 5. CONFETTIS (Canvas léger sans lib externe)
+        // ==========================================
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let confettiAnimId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti(count = 60, originY = 0.5) {
+            const colors = ['#9333ea', '#facc15', '#10b981', '#38bdf8', '#f472b6', '#fb923c'];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: canvas.width * (0.2 + Math.random() * 0.6),
+                    y: canvas.height * originY,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 1) * 14 - 4,
+                    size: Math.random() * 9 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 10,
+                    life: 1
+                });
+            }
+            if (!confettiAnimId) {
+                updateConfetti();
+            }
+        }
+
+        function updateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.35; // gravité
+                p.rotation += p.rotSpeed;
+                p.life -= 0.012;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+
+                if (p.life <= 0 || p.y > canvas.height + 50) {
+                    particles.splice(idx, 1);
+                }
+            });
+
+            if (particles.length > 0) {
+                confettiAnimId = requestAnimationFrame(updateConfetti);
+            } else {
+                confettiAnimId = null;
+            }
+        }
+
+        // ==========================================
+        // 6. RENDU ET LOGIQUE DU JEU
+        // ==========================================
+        function renderStorySelector() {
+            storySelectorEl.innerHTML = '';
+            STORIES.forEach((story, index) => {
+                const btn = document.createElement('button');
+                const isActive = index === currentStoryIndex;
+                btn.className = `btn-bubble px-3 py-2 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-1.5 cursor-pointer ${
+                    isActive
+                        ? 'bg-purple-600 text-white border-2 border-purple-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-purple-100'
+                }`;
+                btn.innerHTML = `<span>${story.emoji}</span> <span>#${index + 1}</span>`;
+                btn.onclick = () => loadStory(index);
+                storySelectorEl.appendChild(btn);
+            });
+        }
+
+        function loadStory(index) {
+            stopReading();
+            currentStoryIndex = index;
+            foundProper.clear();
+            foundCommon.clear();
+            victoryScreen.classList.add('hidden');
+
+            const story = STORIES[index];
+            storyEmojiEl.textContent = story.emoji;
+            storyTitleEl.textContent = story.title;
+
+            // Découpage propre du texte en séparant les mots de la ponctuation
+            storyTextEl.innerHTML = '';
+            const tokens = story.text.match(/[A-Za-zÀ-ÖØ-öø-ÿ0-9'-]+|[.,!?;:]/g) || [];
+            tokens.forEach((token, i) => {
+                const isPunct = /^[.,!?;:]+$/.test(token);
+                if (isPunct) {
+                    const span = document.createElement('span');
+                    span.textContent = token;
+                    span.className = "mr-2 text-slate-500 font-bold";
+                    storyTextEl.appendChild(span);
+                } else {
+                    const span = document.createElement('span');
+                    span.textContent = token;
+                    span.dataset.word = token;
+                    span.dataset.index = i;
+                    span.className = "word-chip";
+                    span.addEventListener('click', () => handleWordClick(span, token));
+                    storyTextEl.appendChild(span);
+                }
+            });
+
+            renderStorySelector();
+            setStep(1);
+        }
+
+        function setStep(step) {
+            currentStep = step;
+            const story = STORIES[currentStoryIndex];
+            const wordChips = document.querySelectorAll('.word-chip');
+
+            // Réinitialisation des indicateurs visuels
+            [step1El, step2El, step3El].forEach(el => {
+                el.className = "flex items-center gap-2 px-3 py-2 rounded-2xl transition-all duration-300 bg-slate-100 text-slate-400 font-bold";
+                el.querySelector('span:first-child').className = "w-7 h-7 flex items-center justify-center rounded-full bg-white text-slate-400 text-sm";
+            });
+
+            if (step === 1) {
+                step1El.className = "flex items-center gap-2 px-3 py-2 rounded-2xl transition-all duration-300 bg-amber-400 text-amber-950 font-bold shadow-sm";
+                step1El.querySelector('span:first-child').className = "w-7 h-7 flex items-center justify-center rounded-full bg-white text-amber-600 text-sm";
+                line1El.style.width = "0%";
+                line2El.style.width = "0%";
+
+                instructionBox.className = "bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-4";
+                mascotEmoji.textContent = "🎧";
+                instructionText.textContent = "Clique sur « Lire l'histoire » pour l'écouter !";
+                feedbackText.textContent = "Ensuite, tu pourras chercher les noms.";
+                feedbackText.className = "text-sm sm:text-base font-medium text-amber-600 mt-1";
+                counterBadge.classList.add('hidden');
+
+                btnRead.classList.remove('hidden');
+                btnSkip.classList.remove('hidden');
+                btnHint.classList.add('hidden');
+
+                wordChips.forEach(chip => chip.classList.remove('interactive'));
+            }
+            else if (step === 2) {
+                step1El.className = "flex items-center gap-2 px-3 py-2 rounded-2xl bg-purple-100 text-purple-700 font-bold";
+                line1El.style.width = "100%";
+                step2El.className = "flex items-center gap-2 px-3 py-2 rounded-2xl transition-all duration-300 bg-purple-600 text-white font-bold shadow-sm";
+                step2El.querySelector('span:first-child').className = "w-7 h-7 flex items-center justify-center rounded-full bg-white text-purple-700 text-sm";
+                line2El.style.width = "0%";
+
+                instructionBox.className = "bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-purple-300 flex flex-col sm:flex-row items-center justify-between gap-4";
+                mascotEmoji.textContent = "👑";
+                instructionText.textContent = "Bravo ! Maintenant, clique sur tous les noms propres dans le texte.";
+                feedbackText.textContent = "Astuce : ils commencent par une majuscule !";
+                feedbackText.className = "text-sm sm:text-base font-medium text-purple-600 mt-1";
+
+                counterBadge.classList.remove('hidden');
+                counterBadge.className = "shrink-0 px-5 py-2.5 rounded-2xl font-bold text-lg sm:text-xl shadow-inner border-2 bg-purple-100 text-purple-800 border-purple-300";
+                updateCounter();
+
+                btnRead.classList.remove('hidden');
+                btnSkip.classList.add('hidden');
+                btnHint.classList.remove('hidden');
+
+                wordChips.forEach(chip => {
+                    if (!chip.classList.contains('found-proper')) {
+                        chip.classList.add('interactive');
+                    }
+                });
+
+                speak("Bravo ! Maintenant, clique sur tous les noms propres dans le texte.");
+            }
+            else if (step === 3) {
+                step1El.className = "flex items-center gap-2 px-3 py-2 rounded-2xl bg-purple-100 text-purple-700 font-bold";
+                line1El.style.width = "100%";
+                step2El.className = "flex items-center gap-2 px-3 py-2 rounded-2xl bg-emerald-100 text-emerald-700 font-bold";
+                line2El.style.width = "100%";
+                step3El.className = "flex items-center gap-2 px-3 py-2 rounded-2xl transition-all duration-300 bg-emerald-500 text-white font-bold shadow-sm";
+                step3El.querySelector('span:first-child').className = "w-7 h-7 flex items-center justify-center rounded-full bg-white text-emerald-600 text-sm";
+
+                instructionBox.className = "bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-emerald-300 flex flex-col sm:flex-row items-center justify-between gap-4";
+                mascotEmoji.textContent = "🍎";
+                instructionText.textContent = "Super ! Maintenant, clique sur tous les noms communs dans le texte.";
+                feedbackText.textContent = "Astuce : on peut mettre un, une, le ou la devant !";
+                feedbackText.className = "text-sm sm:text-base font-medium text-emerald-600 mt-1";
+
+                counterBadge.classList.remove('hidden');
+                counterBadge.className = "shrink-0 px-5 py-2.5 rounded-2xl font-bold text-lg sm:text-xl shadow-inner border-2 bg-emerald-100 text-emerald-800 border-emerald-300";
+                updateCounter();
+
+                btnRead.classList.remove('hidden');
+                btnSkip.classList.add('hidden');
+                btnHint.classList.remove('hidden');
+
+                speak("Super ! Maintenant, clique sur tous les noms communs dans le texte.");
+            }
+        }
+
+        function updateCounter() {
+            const story = STORIES[currentStoryIndex];
+            if (currentStep === 2) {
+                counterBadge.textContent = `👑 ${foundProper.size} / ${story.properNouns.length}`;
+            } else if (currentStep === 3) {
+                counterBadge.textContent = `🍎 ${foundCommon.size} / ${story.commonNouns.length}`;
+            }
+        }
+
+        function handleWordClick(el, word) {
+            if (currentStep === 1 || currentStep === 4) return;
+            if (el.classList.contains('found-proper') || el.classList.contains('found-common')) return;
+
+            el.classList.remove('hint-glow');
+            const story = STORIES[currentStoryIndex];
+
+            if (currentStep === 2) {
+                if (story.properNouns.includes(word)) {
+                    el.classList.add('found-proper');
+                    el.classList.remove('interactive');
+                    foundProper.add(word);
+                    playSound('success');
+                    launchConfetti(25, 0.4);
+                    updateCounter();
+                    feedbackText.textContent = `Oui ! « ${word} » est un nom propre ! 🌟`;
+                    feedbackText.className = "text-sm sm:text-base font-bold text-purple-600 mt-1";
+
+                    if (foundProper.size === story.properNouns.length) {
+                        setTimeout(() => setStep(3), 900);
+                    }
+                } else {
+                    triggerError(el, "Presque ! Un nom propre commence par une majuscule et désigne une personne, un animal ou un lieu unique.");
+                }
+            }
+            else if (currentStep === 3) {
+                if (story.commonNouns.includes(word)) {
+                    el.classList.add('found-common');
+                    el.classList.remove('interactive');
+                    foundCommon.add(word);
+                    playSound('success');
+                    launchConfetti(25, 0.4);
+                    updateCounter();
+                    feedbackText.textContent = `Bravo ! « ${word} » est un nom commun ! 🎉`;
+                    feedbackText.className = "text-sm sm:text-base font-bold text-emerald-600 mt-1";
+
+                    if (foundCommon.size === story.commonNouns.length) {
+                        setTimeout(showVictory, 800);
+                    }
+                } else {
+                    triggerError(el, "Essaie encore ! Devant un nom commun, on peut mettre « un », « une », « le » ou « la ».");
+                }
+            }
+        }
+
+        function triggerError(el, message) {
+            playSound('error');
+            el.classList.remove('shake');
+            void el.offsetWidth; // reset animation
+            el.classList.add('shake');
+            setTimeout(() => el.classList.remove('shake'), 500);
+
+            feedbackText.textContent = message;
+            feedbackText.className = "text-sm sm:text-base font-bold text-rose-500 mt-1";
+        }
+
+        function giveHint() {
+            const story = STORIES[currentStoryIndex];
+            const targets = currentStep === 2 ? story.properNouns : story.commonNouns;
+            const foundSet = currentStep === 2 ? foundProper : foundCommon;
+
+            const remaining = targets.filter(w => !foundSet.has(w));
+            if (remaining.length === 0) return;
+
+            const wordToHint = remaining[0];
+            const chips = document.querySelectorAll('.word-chip');
+            chips.forEach(chip => {
+                if (chip.dataset.word === wordToHint && !chip.classList.contains('found-proper') && !chip.classList.contains('found-common')) {
+                    chip.classList.add('hint-glow');
+                    feedbackText.textContent = `Regarde bien le mot qui brille ! ✨`;
+                    feedbackText.className = "text-sm sm:text-base font-bold text-amber-600 mt-1";
+                }
+            });
+        }
+
+        function showVictory() {
+            currentStep = 4;
+            playSound('fanfare');
+            launchConfetti(120, 0.3);
+
+            const story = STORIES[currentStoryIndex];
+            summaryProper.innerHTML = story.properNouns.map(w =>
+                `<span class="px-3 py-1 bg-purple-600 text-yellow-200 font-bold rounded-xl text-base">${w}</span>`
+            ).join('');
+            summaryCommon.innerHTML = story.commonNouns.map(w =>
+                `<span class="px-3 py-1 bg-emerald-500 text-white font-bold rounded-xl text-base">${w}</span>`
+            ).join('');
+
+            victoryScreen.classList.remove('hidden');
+            speak("Félicitations ! Tu as trouvé tous les noms propres et tous les noms communs de cette histoire !");
+        }
+
+        // ==========================================
+        // 7. ÉCOUTEURS D'ÉVÉNEMENTS
+        // ==========================================
+        btnRead.addEventListener('click', () => {
+            if (isReading) {
+                stopReading();
+                return;
+            }
+            isReading = true;
+            btnReadLabel.textContent = "Arrêter";
+            const story = STORIES[currentStoryIndex];
+
+            // Surlignage visuel simple mot par mot pendant la lecture
+            const chips = Array.from(document.querySelectorAll('.word-chip'));
+            let currentChipIdx = 0;
+            const highlightTimer = setInterval(() => {
+                if (!isReading || currentChipIdx >= chips.length) {
+                    clearInterval(highlightTimer);
+                    chips.forEach(c => c.classList.remove('reading-highlight'));
+                    return;
+                }
+                chips.forEach(c => c.classList.remove('reading-highlight'));
+                chips[currentChipIdx].classList.add('reading-highlight');
+                currentChipIdx++;
+            }, 430);
+
+            speak(story.text, () => {
+                clearInterval(highlightTimer);
+                chips.forEach(c => c.classList.remove('reading-highlight'));
+                isReading = false;
+                btnReadLabel.textContent = "Lire l'histoire";
+                if (currentStep === 1) {
+                    setStep(2);
+                }
+            });
+        });
+
+        btnSkip.addEventListener('click', () => {
+            stopReading();
+            setStep(2);
+        });
+
+        btnHint.addEventListener('click', giveHint);
+
+        btnReplay.addEventListener('click', () => {
+            loadStory(currentStoryIndex);
+        });
+
+        btnNextStory.addEventListener('click', () => {
+            const nextIdx = (currentStoryIndex + 1) % STORIES.length;
+            loadStory(nextIdx);
+        });
+
+        // Chargement initial
+        window.onload = () => {
+            // Précharge les voix pour certains navigateurs
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+            loadStory(0);
+        };
+    </script>
+</body>
+</html>
