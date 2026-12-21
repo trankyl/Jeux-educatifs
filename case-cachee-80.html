@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Le Jeu de la Case Cachée (1 à 80)</title>
+  <style>
+    :root {
+      --bg: #eef6ff;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --hidden: #fef08a;
+      --hidden-border: #eab308;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --fix: #ea580c;
+      --fix-bg: #ffedd5;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      color: var(--text);
+    }
+    .app {
+      background: var(--card);
+      width: 100%;
+      max-width: 560px;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.1);
+      text-align: center;
+    }
+    h1 { font-size: 1.4rem; color: var(--primary); margin-bottom: 4px; }
+    .subtitle { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .pill {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .robot-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border: 2px solid #e2e8f0;
+    }
+    .robot { font-size: 2.6rem; line-height: 1; }
+    .status { font-size: 0.98rem; font-weight: 700; text-align: left; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    button.action {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-fix { background: var(--fix); color: #fff; }
+    .btn-soft { background: #e2e8f0; color: var(--text); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+    .tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #f1f5f9;
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+    .tile:active { transform: scale(0.95); }
+    .tile.hidden-tile {
+      background: var(--hidden);
+      border-color: var(--hidden-border);
+      color: #854d0e;
+      font-size: 1.2rem;
+    }
+    .tile.target {
+      outline: 3px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .tile.found {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: #166534;
+    }
+    .tile.corrected {
+      background: var(--fix-bg);
+      border-color: var(--fix);
+      color: #9a3412;
+    }
+    .footer-info {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>🕵️ Jeu de la Case Cachée (1 à 80)</h1>
+    <p class="subtitle">Dis le nombre caché à voix haute, puis clique sur la case !</p>
+
+    <div class="top-bar">
+      <button class="pill active" data-ratio="3">1 sur 3 caché</button>
+      <button class="pill" data-ratio="2">1 sur 2 caché</button>
+      <button class="pill" data-ratio="1">Dizaines cachées</button>
+    </div>
+
+    <div class="robot-banner">
+      <div class="robot" id="robot">🤖</div>
+      <div class="status" id="status">Clique sur une case « ? » ou valide la case active.</div>
+    </div>
+
+    <div class="controls">
+      <button class="action btn-ok" id="okBtn">✅ Trouvé !</button>
+      <button class="action btn-fix" id="fixBtn">❌ Aide / Lire</button>
+      <button class="action btn-soft" id="nextHiddenBtn">➡️ Case cachée suivante</button>
+      <button class="action btn-primary" id="newRoundBtn">🔄 Nouvelle partie</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <div class="footer-info" id="score">0 / 0 cases cachées découvertes</div>
+  </div>
+
+  <script>
+    const MAX = 80;
+    let mode = "3"; // "3", "2", "1" (dizaines)
+    let hiddenSet = new Set();
+    let foundSet = new Set();
+    let correctedSet = new Set();
+    let activeTile = null;
+
+    const gridEl = document.getElementById("grid");
+    const statusEl = document.getElementById("status");
+    const robotEl = document.getElementById("robot");
+    const scoreEl = document.getElementById("score");
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "fr-FR";
+      u.rate = 0.92;
+      u.pitch = 1.1;
+      window.speechSynthesis.speak(u);
+    }
+
+    function generateHidden() {
+      hiddenSet.clear();
+      foundSet.clear();
+      correctedSet.clear();
+
+      if (mode === "1") {
+        for (let i = 10; i <= MAX; i += 10) hiddenSet.add(i);
+      } else {
+        const step = mode === "2" ? 2 : 3;
+        const offset = Math.floor(Math.random() * step);
+        for (let i = 1; i <= MAX; i++) {
+          if ((i + offset) % step === 0) hiddenSet.add(i);
+        }
+      }
+
+      const first = [...hiddenSet][0] || null;
+      activeTile = first;
+      render();
+      if (activeTile) {
+        statusEl.textContent = `Cherche la case cachée après ${activeTile - 1} !`;
+      }
+    }
+
+    function revealTile(n, isCorrect) {
+      if (!hiddenSet.has(n)) {
+        speak(`${n}`);
+        statusEl.textContent = `C'est le ${n}.`;
+        return;
+      }
+
+      if (isCorrect) {
+        foundSet.add(n);
+        correctedSet.delete(n);
+        robotEl.textContent = "😄";
+        statusEl.textContent = `Bravo ! C'était bien ${n} !`;
+        speak(`${n}`);
+      } else {
+        correctedSet.add(n);
+        robotEl.textContent = "🧐";
+        statusEl.textContent = `Le bon nombre est ${n}. Répète : ${n}.`;
+        speak(`C'est ${n}`);
+      }
+
+      const remaining = [...hiddenSet].filter(x => !foundSet.has(x) && !correctedSet.has(x));
+      activeTile = remaining[0] || null;
+      render();
+
+      if (!activeTile) {
+        robotEl.textContent = "🎉";
+        statusEl.textContent = "Super ! Toutes les cases cachées ont été révélées !";
+        speak("Bravo ! Tu as terminé le jeu de la case cachée !");
+      }
+    }
+
+    function render() {
+      gridEl.innerHTML = "";
+      for (let i = 1; i <= MAX; i++) {
+        const btn = document.createElement("button");
+        btn.className = "tile";
+        const isHidden = hiddenSet.has(i);
+        const isRevealed = foundSet.has(i) || correctedSet.has(i);
+
+        if (isHidden && !isRevealed) {
+          btn.classList.add("hidden-tile");
+          btn.textContent = "?";
+        } else {
+          btn.textContent = i;
+        }
+
+        if (foundSet.has(i)) btn.classList.add("found");
+        if (correctedSet.has(i)) btn.classList.add("corrected");
+        if (i === activeTile) btn.classList.add("target");
+
+        btn.onclick = () => {
+          if (isHidden && !isRevealed) {
+            activeTile = i;
+            revealTile(i, true);
+          } else {
+            speak(`${i}`);
+            statusEl.textContent = `Nombre ${i}.`;
+          }
+        };
+
+        gridEl.appendChild(btn);
+      }
+
+      const totalHidden = hiddenSet.size;
+      const doneCount = foundSet.size + correctedSet.size;
+      scoreEl.textContent = `${doneCount} / ${totalHidden} cases cachées révélées (dont ${foundSet.size} réussies du premier coup)`;
+    }
+
+    document.querySelectorAll(".pill").forEach(p => {
+      p.onclick = () => {
+        document.querySelectorAll(".pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        mode = p.dataset.ratio;
+        generateHidden();
+      };
+    });
+
+    document.getElementById("okBtn").onclick = () => {
+      if (activeTile) revealTile(activeTile, true);
+    };
+
+    document.getElementById("fixBtn").onclick = () => {
+      if (activeTile) revealTile(activeTile, false);
+    };
+
+    document.getElementById("nextHiddenBtn").onclick = () => {
+      const remaining = [...hiddenSet].filter(x => !foundSet.has(x) && !correctedSet.has(x));
+      if (!remaining.length) return;
+      const idx = remaining.indexOf(activeTile);
+      activeTile = remaining[(idx + 1) % remaining.length];
+      robotEl.textContent = "🤖";
+      statusEl.textContent = `Case cachée sélectionnée : juste après ${activeTile - 1}.`;
+      render();
+    };
+
+    document.getElementById("newRoundBtn").onclick = () => {
+      robotEl.textContent = "🤖";
+      generateHidden();
+    };
+
+    generateHidden();
+  </script>
+</body>
+</html>
