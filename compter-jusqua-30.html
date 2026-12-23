@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jeu : Compter jusqu'à 30</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f3efe6 0%, #e4dccb 100%);
+      color: #333;
+      padding: 15px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.8rem;
+      color: #4a5d4e;
+    }
+
+    .hud {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 10px 25px;
+      border-radius: 50px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .target-badge {
+      background-color: #4cd137;
+      color: white;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 1.4rem;
+      display: inline-block;
+      min-width: 45px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(76, 209, 55, 0.4);
+    }
+
+    /* Le plateau circulaire transparent inspiré de l'image */
+    .board {
+      position: relative;
+      width: min(90vw, 520px);
+      height: min(90vw, 520px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.65), rgba(220,225,230,0.35));
+      border: 8px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.15),
+        inset 0 0 25px rgba(255, 255, 255, 0.8);
+      margin: 10px 0;
+    }
+
+    /* Les jetons ronds transparents */
+    .token {
+      position: absolute;
+      width: 11.5%;
+      height: 11.5%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.9), rgba(210,215,220,0.5));
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 
+        0 6px 10px rgba(0, 0, 0, 0.18),
+        inset 0 2px 4px rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1rem, 3.8vw, 1.45rem);
+      font-weight: bold;
+      color: #2f3640;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .token:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .token:active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    /* État validé : anneau vert lumineux comme sur la photo */
+    .token.found {
+      background: radial-gradient(circle at 35% 35%, #a8ff78, #4cd137);
+      color: #ffffff;
+      border: 3px solid #eaffea;
+      box-shadow: 
+        0 0 18px #4cd137,
+        0 0 30px rgba(76, 209, 55, 0.7),
+        inset 0 0 8px rgba(255, 255, 255, 0.8);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      cursor: default;
+    }
+
+    /* Animation en cas d'erreur */
+    .token.wrong {
+      animation: shake 0.4s ease;
+      background: radial-gradient(circle at 35% 35%, #ff9ff3, #ff6b6b);
+      color: white;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(-50%, -50%); }
+      25% { transform: translate(-62%, -50%); }
+      50% { transform: translate(-38%, -50%); }
+      75% { transform: translate(-56%, -50%); }
+    }
+
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      gap: 15px;
+    }
+
+    button {
+      padding: 12px 24px;
+      font-size: 1.1rem;
+      font-family: inherit;
+      font-weight: bold;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      background-color: #4a5d4e;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background-color: #3a4a3e;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* Écran de victoire */
+    .victory-banner {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .victory-card {
+      background: white;
+      padding: 35px;
+      border-radius: 30px;
+      text-align: center;
+      max-width: 400px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .victory-card h2 {
+      font-size: 2.2rem;
+      color: #4cd137;
+      margin: 0 0 10px 0;
+    }
+
+    .victory-card p {
+      font-size: 1.2rem;
+      margin-bottom: 25px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Compte jusqu'à 30 !</h1>
+    <div class="hud">
+      <span>Trouve le nombre : <span id="target-number" class="target-badge">1</span></span>
+      <span id="timer">00:00</span>
+    </div>
+  </header>
+
+  <main class="board" id="board"></main>
+
+  <div class="controls">
+    <button onclick="initGame(false)">Recommencer</button>
+    <button onclick="initGame(true)">Mélanger les nombres</button>
+  </div>
+
+  <div class="victory-banner" id="victory-modal">
+    <div class="victory-card">
+      <h2>Bravo ! 🎉</h2>
+      <p>Tu as compté jusqu'à 30 en <strong id="final-time"></strong> !</p>
+      <button onclick="initGame(true)">Rejouer</button>
+    </div>
+  </div>
+
+  <script>
+    // Positions exactes en % (x, y) reproduisant la disposition de l'image
+    const fixedPositions = [
+      { num: 1, x: 56, y: 12 },
+      { num: 29, x: 68, y: 14 },
+      { num: 3, x: 24, y: 18 },
+      { num: 18, x: 16, y: 26 },
+      { num: 25, x: 51, y: 24 },
+      { num: 6, x: 64, y: 24 },
+      { num: 10, x: 75, y: 24 },
+      { num: 17, x: 27, y: 31 },
+      { num: 5, x: 83, y: 34 },
+      { num: 16, x: 43, y: 36 },
+      { num: 15, x: 20, y: 41 },
+      { num: 4, x: 66, y: 41 },
+      { num: 23, x: 9, y: 48 },
+      { num: 12, x: 39, y: 48 },
+      { num: 28, x: 49, y: 46 },
+      { num: 9, x: 89, y: 48 },
+      { num: 22, x: 14, y: 58 },
+      { num: 8, x: 30, y: 56 },
+      { num: 21, x: 57, y: 61 },
+      { num: 2, x: 67, y: 56 },
+      { num: 7, x: 90, y: 60 },
+      { num: 30, x: 17, y: 71 },
+      { num: 14, x: 38, y: 68 },
+      { num: 24, x: 73, y: 73 },
+      { num: 27, x: 85, y: 72 },
+      { num: 19, x: 19, y: 83 },
+      { num: 11, x: 29, y: 79 },
+      { num: 26, x: 48, y: 81 },
+      { num: 13, x: 59, y: 81 },
+      { num: 20, x: 47, y: 92 }
+    ];
+
+    let currentTarget = 1;
+    let seconds = 0;
+    let timerInterval = null;
+    let gameStarted = false;
+
+    const boardEl = document.getElementById('board');
+    const targetEl = document.getElementById('target-number');
+    const timerEl = document.getElementById('timer');
+    const victoryModal = document.getElementById('victory-modal');
+    const finalTimeEl = document.getElementById('final-time');
+
+    // Synthétiseur vocal pour lire les nombres à voix haute à l'enfant
+    function speakNumber(num) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(num.toString());
+        utterance.lang = 'fr-FR';
+        utterance.rate = 1.05;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Petit son doux de validation avec Web Audio API
+    function playTone(isSuccess) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (isSuccess) {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime); // Do
+          osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.12); // Sol
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.25);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(180, ctx.currentTime);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.2);
+        }
+      } catch (e) {}
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      if (gameStarted) return;
+      gameStarted = true;
+      timerInterval = setInterval(() => {
+        seconds++;
+        timerEl.textContent = formatTime(seconds);
+      }, 1000);
+    }
+
+    function initGame(shuffle = false) {
+      clearInterval(timerInterval);
+      seconds = 0;
+      gameStarted = false;
+      currentTarget = 1;
+      timerEl.textContent = '00:00';
+      targetEl.textContent = currentTarget;
+      victoryModal.style.display = 'none';
+      boardEl.innerHTML = '';
+
+      // Copie des positions
+      let layout = JSON.parse(JSON.stringify(fixedPositions));
+
+      // Si demandé, mélange les numéros tout en gardant les emplacements circulaires
+      if (shuffle) {
+        const numbers = layout.map(item => item.num);
+        for (let i = numbers.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+        }
+        layout.forEach((item, index) => {
+          item.num = numbers[index];
+        });
+      }
+
+      layout.forEach(item => {
+Utilisez le code avec précaution.
+const token = document.createElement('div');
+token.className = 'token';
+token.textContent = item.num;
+token.style.left = ${item.x}%;
+token.style.top = ${item.y}%;
+token.dataset.num = item.num;
+token.addEventListener('click', () => handleTokenClick(token, item.num));
+boardEl.appendChild(token);
+});
+}
+function handleTokenClick(tokenEl, num) {
+if (tokenEl.classList.contains('found')) return;
+startTimer();
+if (num === currentTarget) {
+tokenEl.classList.add('found');
+playTone(true);
+speakNumber(num);
+if (currentTarget === 30) {
+clearInterval(timerInterval);
+finalTimeEl.textContent = formatTime(seconds);
+setTimeout(() => {
+victoryModal.style.display = 'flex';
+speakNumber("Bravo ! Tu as gagné !");
+}, 500);
+} else {
+currentTarget++;
+targetEl.textContent = currentTarget;
+}
+} else {
+playTone(false);
+tokenEl.classList.remove('wrong');
+void tokenEl.offsetWidth; // relance l'animation
+tokenEl.classList.add('wrong');
+}
+}
+// Lancement initial au chargement
+initGame(false);
+
+
+
+### Fonctionnalités incluses pour un enfant de 6 ans :
+* **Disposition fidèle :** Le plateau rond reproduit exactement l'emplacement des 30 jetons visibles sur l'image, avec la lueur verte autour des chiffres trouvés.
+* **Synthèse vocale intégrée :** À chaque bon chiffre cliqué, le navigateur prononce le nombre à voix haute en français pour renforcer l'apprentissage.
+* **Repère visuel :** Le chiffre recherché s'affiche en haut dans une bulle verte pour aider l'enfant s'il perd le fil.
+* **Rejouabilité :** Le bouton **« Mélanger les nombres »** permet de changer la place des chiffres sur le plateau pour que l'enfant ne les apprenne pas uniquement par cœur par leur position.
+
+<FollowUp>
+Souhaitez-vous que j'adapte ce jeu avec :
+* Un **mode d'aide visuelle** (le prochain chiffre clignote doucement si l'enfant hésite trop longtemps)
+* Un **comptage à rebours** (de 30 à 1) ou par bonds (de 2 en 2)
+* Une **version imprimable** en PDF/A4 ?
+</FollowUp>
